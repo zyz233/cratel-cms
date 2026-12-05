@@ -98,6 +98,8 @@ cratel 0.1.0 running at http://localhost:6502
   内容模型: 4 集合 / 3 全局 / 4 区块  上传目录: ./uploads
 ```
 
+> 如果 6502 被占用，`cratel serve` 会报绑定失败；用 `./start.sh` 会自动选空闲端口，或改 `cms.toml` / `CMS_PORT`。下面示例里的 `6502` 按实际地址替换。
+
 ## 6. 自定义区块 + 模板（A′ 核心）
 
 ### 6.1 框架仅内置 4 个基础区块
