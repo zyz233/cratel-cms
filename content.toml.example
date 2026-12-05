@@ -119,7 +119,7 @@ required = true
 name = "blocks"
 field_type = "blocks"
 label = "页面内容"
-allowed_blocks = ["text", "rich-text", "image", "video"]
+allowed_blocks = ["text", "rich-text", "image", "video", "hero", "featureGrid"]
 
 [[globals]]
 slug = "site-settings"
