@@ -157,6 +157,7 @@ let books = Collection::new("books")
     - **唯一性**：`find_by_field` 同时匹配 `value_text` 和 `value_num`，修复 Number 字段唯一性失效（TOCTOU 竞态仍为已知限制，需 DB 唯一约束才能根治）。
     - **登录限流**：按邮箱记录失败次数，5 次后锁定 900 秒，返回 429；成功清除。`AppState.login_attempts` 为进程内状态。
     - **认证采用 Payload session 风格**：JWT claims 精简为 `sub/sid/iat/exp`（105 字节，不含 roles/ver）。用户文档新增 `sessions` 映射（session_id → 过期时间戳），登录时写入并清理过期项，登出时删除对应 session。验证流程：JWT → sid → 查用户 → 检查 session 有效 → roles 从 DB 实时读取。HTTP-only cookie（`cms_session`，`SameSite=Lax`）为主，Bearer 兼容。前端移除 localStorage token，路由守卫改用 `/api/auth/me` 检查，所有 fetch 带 `credentials:'include'`。登出立即生效（旧 token 401）。
+    - **修改密码**：`POST /api/auth/change-password`；自己改需 `current_password`，admin 可带 `user_id` 重置他人。改密后清空 `sessions`，自己改时只保留当前 `sid`；管理员重置他人会强制对方退出。
     - **唯一性 TOCTOU（已根治）**：`AppState.write_lock`（`Arc<tokio::sync::Mutex<()>>`）；create/update/publish 中 `validate_unique` 与写入在同一临界区。单进程部署足够；多进程需 DB 唯一约束。
     - **邮件/CSS 注入**：邮件主题剥离 CRLF + 限长；CSS `url()` 用 `css_url()` 专用转义（HTML 实体在 CSS 里会还原），`num_text` 只接受数字。
     - **版本发布校验**：`publish_version` 前复用 `validate_write_access`/`validate_required`/`validate_unique`。
