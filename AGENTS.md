@@ -1,14 +1,14 @@
-# AGENTS.md — 通用 AI 工具入口
+# AGENTS.md — 给 AI 编程工具的项目入口
 
-本项目是配置驱动的 Cratel CMS（axum + libsql + Vue 3 SPA），对标 Payload CMS 核心机制。
+Cratel CMS 是配置驱动的 Rust CMS（axum + libSQL + Vue 3 SPA），参考 Payload 的集合 / 全局 / 区块模型。
 
-修改前请先读 [CODEBUDDY.md](CODEBUDDY.md)：里面有目录地图、数据模型、6 种常见配置配方、API 速查、约定禁忌和与 Payload 的差距分析。
+这是开源项目：用户入口看 [README.md](README.md) / [QUICKSTART.md](QUICKSTART.md)；改代码前读 [CODEBUDDY.md](CODEBUDDY.md)（目录地图、数据模型、配置配方、API、约定与能力对照）。
 
 ## 最小必读集
 
-- 工作目录：`/path/to/cratel`
-- 验证：`cargo test`、`cargo clippy -- -D warnings`、`cd admin && npm run build`（必须 Node 26.13.1）
-- 启动：`./start.sh`（或 `cargo run`）；本地后台 <http://127.0.0.1:6502/>，管理员密码由 `CMS_ADMIN_PASSWORD` 指定，未设置时启动会生成随机密码并打印一次
+- 工作目录：仓库根目录（不要写死绝对路径）
+- 验证：`cargo test`、`cargo clippy -- -D warnings`、`cd admin && npm run build`（Node 26.13.1）
+- 启动：`./start.sh`（或 `cargo run`）；默认后台 <http://127.0.0.1:6502/>，管理员密码由 `CMS_ADMIN_PASSWORD` 指定，未设置时启动会生成随机密码并打印一次
 - 配置入口：`content.toml`（内容模型）/ `cms.toml`（运行参数）；校验 `src/schema/mod.rs`；REST `src/api/mod.rs`；官网渲染 `src/site.rs`
 - 新增集合 / 字段类型 / 区块 / Global / API / Admin 页面分别要改哪些文件，见 CODEBUDDY.md 第 5 节
 
@@ -18,4 +18,4 @@
 - slug 是路由与 API 契约，不要为了汉化去改 slug；用 `.label("中文")`。
 - 新集合必须显式设置 `CollectionAccess`，默认值全开放。
 - 官网输出一律 `escape()` + `safe_url()`，不要拼接未净化输入。
-- 生产部署：未经用户明确同意，不要推送到生产服务器。
+- 改代码尽量保持配置与 API 向后兼容；生产部署未经同意不要推送。

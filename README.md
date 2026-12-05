@@ -39,7 +39,7 @@ cd cratel-cms
 
 ## 当前状态
 
-开源基础框架（A′ 模板渲染方案）：Blocks 区块编辑、Globals、草稿发布、媒体库、插件系统与插件后台开关；官网通过 MiniJinja 模板渲染，提供 `/site/{slug}`、`/news`、`/news/{slug}`、`/sitemap.xml`、`/healthz` 等路由。
+开源基础框架：Blocks 区块编辑、Globals、草稿发布、媒体库、插件系统与插件后台开关；官网通过 MiniJinja 模板渲染，提供 `/site/{slug}`、`/news`、`/news/{slug}`、`/sitemap.xml`、`/healthz` 等路由。
 
 ## 配置文件（传统 TOML）
 
@@ -89,11 +89,11 @@ cd cratel-cms
 - 前后台域隔离：`CMS_DUAL_PORT=1` 启用双端口，站点端口无 Admin、后台端口无官网；nginx 模板见 `deploy/nginx.conf.example`。
 - 已知缺口：GraphQL、用户角色管理 UI、S3 分片上传、实时 Live Preview（见 `docs/17`）。
 
-参考 Payload CMS 核心机制，用 Rust 实现一个配置驱动的无头 CMS。定位为"Rust 版 Payload 核心"，不是完整复刻（不复刻 Next.js 生态与插件市场）。
+参考 Payload 的集合 / 全局 / 区块模型，用 Rust 实现一个配置驱动的无头 CMS。只做核心机制，不照搬 Next.js 生态和插件市场。
 
 ## AI 工具入口
 
-- [CODEBUDDY.md](CODEBUDDY.md) — 面向 AI 编程工具的目录地图、配置配方、API 速查、约定禁忌与 Payload 差距分析；[AGENTS.md](AGENTS.md) 为其他 AI 工具的精简兼容入口。
+- [CODEBUDDY.md](CODEBUDDY.md) — 面向 AI 编程工具的目录地图、配置配方、API 速查、约定与能力对照；[AGENTS.md](AGENTS.md) 为其他 AI 工具的精简兼容入口。
 
 ## 文档清单
 
@@ -121,15 +121,14 @@ cd cratel-cms
 | 21 | [插件系统](docs/21-插件系统.md) | 可选能力插件化、字段/Global/head/transform 贡献、内置插件与后台开关 |
 | 22 | [开源发布清单](docs/22-开源发布清单.md) | 许可证、CI、隐私清理、构建与安全检查 |
 
-## 已确认决策（2026-11-29）
+## 设计取舍
 
-1. **定位**：确定做"Payload 核心机制"，放弃生态/插件市场复刻。
-2. **数据库**：接受 libsql/SQLite 起步。
-3. **Admin UI**：接受独立 SPA 嵌进二进制（非 SSR）；前端锁定 **Vue 3 + Vite + TypeScript**。
-4. **优先级**：先做 L1-L3（Schema+数据+API+最小 Admin），再补平台能力。
-5. **端口**：默认本地 `6502`，可在 `cms.toml` 的 `[server].port` / `CMS_PORT` 修改；正式和代理端口按部署环境分配，不写死在代码里。
+- **只做核心机制**：集合、全局、字段、区块、权限、Hooks、版本，不追求插件市场和 Next.js 生态。
+- **配置驱动**：业务模型写在 `content.toml`，加集合/字段/区块通常不改 Rust；需要逻辑时用 Hooks 或插件。
+- **单二进制**：Admin 是独立的 Vue 3 SPA，构建后嵌进二进制；不绑定 SSR 框架，一个进程同时带前端和 API。
+- **默认轻量**：libSQL/SQLite 起步，单机可跑；需要时再换数据库或加代理。
 
-## 依赖与版本原则（用户要求，2026-11-29 补充）
+## 依赖与版本原则
 
 - 开发时优先查 <https://crates.io/> 是否有现成依赖，避免重复造轮子。
 - 不为单一小功能引入过大的依赖，按"体积/复杂度/收益"评估后再引入。
@@ -141,6 +140,6 @@ MIT，见 [LICENSE](LICENSE)。
 
 ## 资料来源
 
-- Payload 官方文档：<https://payloadcms.com/docs/getting-started/what-is-payload>（访问日期 2026-11-29）
-- Payload Collection Configs：<https://payloadcms.com/docs/configuration/collections>（访问日期 2026-11-29）
+- Payload 官方文档：<https://payloadcms.com/docs/getting-started/what-is-payload>
+- Payload Collection Configs：<https://payloadcms.com/docs/configuration/collections>
 - 框架参考：Payload 文档与 `docs/` 下的设计说明。

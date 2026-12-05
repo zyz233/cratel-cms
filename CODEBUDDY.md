@@ -5,7 +5,7 @@
 
 ## 1. 一句话定位
 
-配置驱动的 Cratel CMS：axum + libsql + Vue 3 SPA，单二进制部署。对标 Payload CMS 的核心机制（Collections / Globals / Fields / Blocks / Access / Hooks / Versions），并带一个服务端渲染的企业官网（`GET /site/{slug}`）。不是 Payload 的完整复刻：不做 Next.js 生态、GraphQL。非必需能力（SEO、统计、搜索、多语言等）以插件形式提供，`Config::new()` 默认不启用任何插件。
+配置驱动的 Cratel CMS：axum + libSQL + Vue 3 SPA，单二进制部署。参考 Payload 的集合 / 全局 / 字段 / 区块 / 权限 / Hooks / 版本模型，并带服务端模板渲染（`GET /site/{slug}`）。不照搬 Payload 生态：不做 Next.js 集成，GraphQL 只作为可选插件。SEO、统计、搜索、多语言等也是插件，`Config::new()` 默认不启用。
 
 ## 2. 快速命令
 
@@ -148,33 +148,33 @@ let books = Collection::new("books")
 19. **字段索引批量写入**：`repository::build_field_index_insert()` 把文档标量字段的索引行合并成一条多值 INSERT，替代逐字段 `tx.execute`，create/update/publish 三处共用。
 20. **上传安全与回滚**：`verify_magic_bytes()` 校验 jpeg/png/gif/webp 的文件头签名，防止伪装 Content-Type（其他类型跳过）；最终 `update_with_actor` 失败时回滚数据库记录 + 主文件 + 变体文件，避免孤儿文件。
 21. **重启陷阱**：`cargo test` 只编译测试二进制，不更新 `target/debug/cratel`。改完代码验证 HTTP 行为前，必须先 `cargo build` 并确认二进制时间戳更新，再用 `kill -9 <pid>` 彻底杀掉旧进程（旧进程会继续绑定 6502，导致新二进制启动失败但不报错到前台）。
-22. **安全修复（2026-12-02 审查）**：
+22. **安全修复要点**：
     - **提权防护**：`users.roles`/`password_hash` 加 `write_access(admin)`；`validate_write_access` 对 auth 集合的 `roles` 强制仅 admin 可写（即使配置遗漏也安全）。匿名带 roles 注册返回 403。
     - **字段脱敏统一**：`strip_restricted_fields()` 统一处理 private + read_access，`document_to_json`/`version_to_json`/`get_global` 共用。版本接口不再绕过读权限；SMTP 密码标记 private 不回显。
     - **删除清理**：`repo.delete()` 同事务删 versions；API 删除额外清理上传文件和变体。
     - **唯一性**：`find_by_field` 同时匹配 `value_text` 和 `value_num`，修复 Number 字段唯一性失效（TOCTOU 竞态仍为已知限制，需 DB 唯一约束才能根治）。
     - **登录限流**：按邮箱记录失败次数，5 次后锁定 900 秒，返回 429；成功清除。`AppState.login_attempts` 为进程内状态。
-    - **认证改为 Payload session 风格（2026-12-02）**：JWT claims 精简为 `sub/sid/iat/exp`（105 字节，不含 roles/ver）。用户文档新增 `sessions` 映射（session_id → 过期时间戳），登录时写入并清理过期项，登出时删除对应 session。验证流程：JWT → sid → 查用户 → 检查 session 有效 → roles 从 DB 实时读取。HTTP-only cookie（`cms_session`，`SameSite=Lax`）为主，Bearer 兼容。前端移除 localStorage token，路由守卫改用 `/api/auth/me` 检查，所有 fetch 带 `credentials:'include'`。登出立即生效（旧 token 401）。
+    - **认证采用 Payload session 风格**：JWT claims 精简为 `sub/sid/iat/exp`（105 字节，不含 roles/ver）。用户文档新增 `sessions` 映射（session_id → 过期时间戳），登录时写入并清理过期项，登出时删除对应 session。验证流程：JWT → sid → 查用户 → 检查 session 有效 → roles 从 DB 实时读取。HTTP-only cookie（`cms_session`，`SameSite=Lax`）为主，Bearer 兼容。前端移除 localStorage token，路由守卫改用 `/api/auth/me` 检查，所有 fetch 带 `credentials:'include'`。登出立即生效（旧 token 401）。
     - **唯一性 TOCTOU（已根治）**：`AppState.write_lock`（`Arc<tokio::sync::Mutex<()>>`）；create/update/publish 中 `validate_unique` 与写入在同一临界区。单进程部署足够；多进程需 DB 唯一约束。
     - **邮件/CSS 注入**：邮件主题剥离 CRLF + 限长；CSS `url()` 用 `css_url()` 专用转义（HTML 实体在 CSS 里会还原），`num_text` 只接受数字。
     - **版本发布校验**：`publish_version` 前复用 `validate_write_access`/`validate_required`/`validate_unique`。
-23. **libsql 连接优化（2026-12-02）**：
+23. **libSQL 连接优化**：
     - `Repository::open_with_config(path, &DbConfig)`：`DbConfig.read_conns` 控制只读连接池大小（0=单连接，默认），`DbConfig.pragma_tuning` 控制 PRAGMA 调优（默认 true）。`Repository::open()` 保留，内部走默认配置。
     - PRAGMA（文件库）：`journal_mode=WAL` + `synchronous=NORMAL` + `cache_size=-64000`（64MB）+ `temp_store=MEMORY` + `busy_timeout=5s`。WAL 是数据库级持久设置，崩溃最多丢最后几个事务；`synchronous=NORMAL` 只在 WAL 下设置。
     - 读写分工：所有写事务（create/update/delete/upsert_global/create_version/publish_version）与迁移固定走写连接 `conn`；11 处只读 `.query()` 走 `read_conn()` 轮询池（`AtomicUsize` round-robin）。写操作仍由 `AppState.write_lock` 串行化，不引入写写竞争。
     - **内存库陷阱**：libsql `:memory:` 每个 `connect()` 都是独立数据库，`open_with_config` 对内存库强制 `read_conns=0`，否则测试读写互相不可见。
     - 环境变量：`CMS_DB_READ_CONNS`（默认 0，建议生产设 2-4）、`CMS_DB_PRAGMA_TUNING`（默认 true，设 `0`/`false` 关闭）。
     - 验证：68 个测试通过（含 WAL 生效、调优关闭、跨连接读可见性、内存库单连接保护），release build 成功。
-24. **传统配置文件体系（2026-12-02）**：
+24. **传统配置文件体系**：
     - `src/app_config/mod.rs`：`AppConfig`（cms.toml 运行参数）+ `load_content_config`（content.toml 内容模型）。`Config` 及其字段结构本就支持 Deserialize，hooks / 渲染函数 `#[serde(skip)]`，因此 TOML 完整表达字段/权限/上传/区块，函数仍在 Rust。
     - 环境变量优先于文件：`apply_env_overrides()`；密钥（CMS_JWT_SECRET / CMS_ADMIN_PASSWORD）只走 env，不落文件。
     - 示例文件：`cms.toml.example`、`content.toml.example`（通用 4 集合 / 3 全局 / 4 区块）。
     - `CMS_CONTENT` 可指定内容模型文件路径；端口/SITE_URL 等从文件同步回 env 供 isolation/site 模块读取（启动阶段单线程，unsafe set_var 安全）。
-    - 验证：75 个测试通过；实测启动（content.toml 配置）HTTP 200 且 schema 内容正确。
+    - 验证：`cargo test` 全量通过；实测启动（content.toml 配置）HTTP 200 且 schema 内容正确。
 
-## 8. 与 Payload 的差距（按优先级）
+## 8. 能力清单与 Payload 对照
 
-### P0 — 直接影响"像 Payload 一样用"的体感
+### 核心编辑体验
 
 | 项 | 状态 | 说明 |
 |---|---|---|
@@ -184,7 +184,7 @@ let books = Collection::new("books")
 | RichText 编辑器 | **已实现** | `RichTextControl.vue`：Markdown 工具栏 + 实时预览；`site.rs` 同步渲染标题/列表/粗体/斜体/链接，兼容 Lexical JSON |
 | 列表搜索/排序/过滤 UI | **已实现** | 列表页支持 `q` 全文搜索（跳过 private 字段）、字段等值筛选、单字段排序、分页 |
 
-### P1 — 平台能力补齐
+### 平台能力
 
 | 项 | 状态 | 说明 |
 |---|---|---|
@@ -193,7 +193,7 @@ let books = Collection::new("books")
 | 图片尺寸变体 | **已实现** | jpeg/png/webp 上传生成 thumbnail(320)/medium(800)，`/media/{id}?size=thumbnail` 读取，media JSON 记录 `sizes` |
 | SEO 字段组 | **已实现** | `pages.meta` 为 Group（title/description/ogImage），官网输出 `og:*` 标签 |
 
-### P2 — 进阶（均按插件形式规划，框架默认不启用）
+### 进阶与插件
 
 | 项 | 状态 | 说明 |
 |---|---|---|
@@ -208,7 +208,7 @@ let books = Collection::new("books")
 | 前后台域隔离 | **已实现** | `CMS_DUAL_PORT=1` 双端口中间件 + nginx 模板 |
 | 用户角色管理 UI | 未实现 | 后端角色权限已有，UI 待补 |
 
-### AI 工具友好性建议
+### 后续改进方向
 
 - 给 `/api/_schema` 的每个字段增加用途示例与推荐控件提示（`field_type` 已有），让工具无需读 Rust 源码即可生成正确配置。
 - 提供 `cargo run -- scaffold collection|block|global <name>` 脚手架，减少手写配置出错。
@@ -228,7 +228,7 @@ curl http://127.0.0.1:6502/site/home
 ```
 
 涉及权限/输出时，额外验证：未登录写操作返回 401、跨用户资源返回 403、`javascript:` URL 被过滤、`<script>` 被转义。
-25. **服务启动纪律（2026-12-03）**：
+25. **服务启动纪律**：
     - **绝不要用 `cmd &` 直接启动服务**——会产生无 PID 文件的孤儿进程，导致旧进程持有失效 DB inode、登录报 "attempt to write a readonly database"。
     - 开发用 `./start.sh`；生产用 systemd 或你自己的进程管理器，确保只有一个进程持有 DB。
     - 脚本 PID 文件在项目目录内（`.cratel.pid`），`start` 会先读 PID 文件 + 端口检测 + 进程名兜底清理所有旧进程再启动。
