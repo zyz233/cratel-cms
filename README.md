@@ -2,13 +2,13 @@
 
 Cratel CMS 是一个用 Rust 写的配置驱动 CMS：网站渲染、通用数据服务、Admin 后台，单二进制部署。
 
-## 让 AI 帮你部署（不依赖 wish-workflow）
+## 让 AI 帮你部署
 
 把仓库地址交给任意能读写本地文件的 AI Agent，直接说：
 
 > 把 https://github.com/zyz233/cratel-cms 克隆到本地，读 README.md 和 QUICKSTART.md，用 ./start.sh 跑起来；它可能会自动选空闲端口，把它打印的访问地址和启动结果告诉我。
 
-AI 会按仓库里的 README / QUICKSTART 完成：环境检查 → 生成配置 → 构建前端 → 编译 → 启动 → 健康检查。需要 Rust 1.85+ 和 Node 26.13.1，`./start.sh` 会检查并提示缺什么。
+AI 会按仓库里的 README / QUICKSTART 完成：环境检查 → 生成配置 → 构建前端 → 编译 → 启动 → 健康检查。最低推荐 Rust 1.85+、Node 26.13.1；更新的稳定版也可以用，不会强制锁死。`./start.sh` 会检查并提示缺什么。
 
 也可以自己手动跑：
 
@@ -58,7 +58,7 @@ cd cratel-cms
 ## 当前可用功能
 
 - 启动：`cargo run`（默认后端 `:6502`，可用 `cms.toml` 的 `[server].port` 或 `CMS_PORT` 改），或 `cargo run --release` 得到单二进制部署（Admin 已嵌入）。
-- Admin UI：默认 <http://localhost:6502/>；前端源码在 `admin/`，Node 版本由 `admin/.nvmrc`（26.13.1）锁定，Vite 8.4.0。改前端后执行 `cd admin && nvm use && npm install && npm run build`。
+- Admin UI：默认 <http://localhost:6502/>；前端源码在 `admin/`，Node 版本默认用 `admin/.nvmrc` 的 26.13.1（更高稳定版也可），Vite 8.4.0。改前端后执行 `cd admin && nvm use && npm install && npm run build`。
   - TypeScript 固定在 5.9.3：TS 7 移除了 `lib/tsc` 导出，当前 vue-tsc 尚不兼容，待其支持后再升。
 - 管理员：邮箱在 `cms.toml` 的 `[auth].admin_email`（或 `CMS_ADMIN_EMAIL`）；密码用 `CMS_ADMIN_PASSWORD`，未设置时首次启动生成随机密码并只打印一次；`CMS_JWT_SECRET` 设置 JWT 密钥。
 - REST：`/api/_schema`、`/api/auth/login|me|logout`、`/api/{collection}` 与 `/api/{collection}/{id}`。

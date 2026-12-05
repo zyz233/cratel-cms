@@ -7,7 +7,7 @@ Cratel CMS 是配置驱动的 Rust CMS（axum + libSQL + Vue 3 SPA），参考 P
 ## 最小必读集
 
 - 工作目录：仓库根目录（不要写死绝对路径）
-- 验证：`cargo test`、`cargo clippy -- -D warnings`、`cd admin && npm run build`（Node 26.13.1）
+- 验证：`cargo test`、`cargo clippy -- -D warnings`、`cd admin && npm run build`（最低 Node 26.13.1，更高稳定版也可）
 - 启动：`./start.sh`（或 `cargo run`）；默认后台 <http://127.0.0.1:6502/>，管理员密码由 `CMS_ADMIN_PASSWORD` 指定，未设置时启动会生成随机密码并打印一次
 - 配置入口：`content.toml`（内容模型）/ `cms.toml`（运行参数）；校验 `src/schema/mod.rs`；REST `src/api/mod.rs`；官网渲染 `src/site.rs`
 - 新增集合 / 字段类型 / 区块 / Global / API / Admin 页面分别要改哪些文件，见 CODEBUDDY.md 第 5 节

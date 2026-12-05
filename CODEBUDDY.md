@@ -16,12 +16,12 @@ cargo test                       # 全量单元测试
 cargo clippy -- -D warnings      # 严格 lint
 cargo build                      # 开发二进制 ../target/debug/cratel
 cargo build --release            # 发布二进制（Admin 嵌入）
-cd admin && npm run build        # 前端构建；必须用 Node 26.13.1
+cd admin && npm run build        # 前端构建；最低 Node 26.13.1，更高稳定版也可
 ./start.sh                       # 开发启动（:6502，自动构建前端）
 # 生产：用 systemd 或你自己的进程管理器启动 release 二进制
 ```
 
-Node 版本：`.nvmrc` = 26.13.1；非交互 shell 需显式 `export PATH=$HOME/.nvm/versions/node/v26.13.1/bin:$PATH`。TypeScript 固定 5.9.3（TS 7 与 vue-tsc 不兼容，不要升级）。
+Node 版本：`.nvmrc` 默认 26.13.1，更高稳定版也可；非交互 shell 需显式把 Node bin 加 PATH（例如 `export PATH=$HOME/.nvm/versions/node/v26.13.1/bin:$PATH`）。TypeScript 固定 5.9.3（TS 7 与 vue-tsc 不兼容，不要升级）。
 
 本地入口：后台 <http://127.0.0.1:6502/>；管理员密码由 `CMS_ADMIN_PASSWORD` 指定，未设置时启动会生成随机密码并打印一次；示例首页 <http://127.0.0.1:6502/site/home>。
 
@@ -134,7 +134,7 @@ let books = Collection::new("books")
 4. **私有字段**：密码等字段必须 `.private()`，否则会出现在 REST 响应里。
 5. **官网输出**：所有文本走 `escape()`；图片/链接走 `safe_url()`（只允许 `/`、`http://`、`https://`）。不要在 `site.rs` 里拼接未净化的用户输入。
 6. **不要直接操作 SQL 改 documents**：用 repository 方法，否则 doc_fields 索引会与 JSON 不一致。
-7. **前端构建必须用 Node 26.13.1**；TypeScript 不要升到 7。
+7. **前端构建最低 Node 26.13.1**，更高稳定版也可；TypeScript 不要升到 7。
 9. **生产部署**：未经用户明确同意，不要推送到生产服务器。
 10. **插件构建期静态配置**：插件只在 `main.rs` 中 `.plugin(...)` 显式启用，启动时 `apply_plugins()` 一次性合并。Admin「系统配置」只读展示，无运行时开关；`/api/_plugins` 路由不存在。搜索路由按 `config.has_plugin("search")` 条件注册。
 11. **新增组合区块（用户/AI 项目层）**：只改 `content.toml` 加 `[[blocks]]` + 写 `templates/blocks/{slug}.html`，**不改 Rust**。模板里 `block` 是当前区块（`{{ block.字段名 }}`），`page` 才是整页——`render_block()` 有两个独立参数，别把整页当区块传（曾导致区块内容全空）。数组字段用 `{{ block.itemsJson | json_parse }}` 遍历（框架注册的过滤器）。`config check` 只校验 `block.xxx` 引用，不误报 Jinja 语法/循环变量；字段名写错会明确提示。完整许愿 SOP + 组合区块配方见 [wish-workflow](https://github.com/zyz233/wish-workflow)。
