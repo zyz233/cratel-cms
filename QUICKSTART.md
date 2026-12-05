@@ -35,12 +35,13 @@ cargo build --release
 # 二进制：target/release/cratel
 ```
 
-## 2. 创建项目目录
+## 2. 生成配置文件
+
+在仓库根目录执行：
 
 ```bash
-mkdir my-site && cd my-site
-cp /path/to/cratel/cms.toml.example ./cms.toml
-cp /path/to/cratel/content.toml.example ./content.toml
+cp cms.toml.example cms.toml
+cp content.toml.example content.toml
 ```
 
 ## 3. 配置（两个文件）

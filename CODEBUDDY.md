@@ -9,7 +9,7 @@
 
 ## 2. 快速命令
 
-工作目录：`/path/to/cratel`
+工作目录：仓库根目录
 
 ```bash
 cargo test                       # 全量单元测试
