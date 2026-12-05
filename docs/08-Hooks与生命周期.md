@@ -1,4 +1,4 @@
-# 09 — Hooks 与文档生命周期
+# 08 — Hooks 与文档生命周期
 
 > 对应 Payload Collection 的 `hooks` 配置项（"Collection Hook 入口，用于在文档生命周期中执行自定义逻辑"）。
 

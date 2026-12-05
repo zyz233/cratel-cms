@@ -103,7 +103,7 @@ let books = Collection::new("books")
 
 ### 5.7 新增插件（可选能力）
 
-在 `src/plugins/x.rs` 用 `Plugin::new("x").label(...)` 构造，按需 `.field(collection, field)` / `.global(global)` / `.head(renderer)` / `.transform(renderer)`（渲染前改写页面数据，用于 i18n），在 `src/plugins/mod.rs` 导出。用户通过 `Config::plugin(x::plugin())` 显式启用；需要在启动时 `config.apply_plugins()`。插件路由在 `main.rs` 用 `config.has_plugin("x")` 条件注册，且必须注册在 `.layer(Extension(...))` 之前。插件为构建期静态配置（与 Payload 一致），Admin「系统配置」页只读展示已启用插件，无运行时开关；启用或禁用需改 `main.rs` 后重启。详见 `docs/21`。
+在 `src/plugins/x.rs` 用 `Plugin::new("x").label(...)` 构造，按需 `.field(collection, field)` / `.global(global)` / `.head(renderer)` / `.transform(renderer)`（渲染前改写页面数据，用于 i18n），在 `src/plugins/mod.rs` 导出。用户通过 `Config::plugin(x::plugin())` 显式启用；需要在启动时 `config.apply_plugins()`。插件路由在 `main.rs` 用 `config.has_plugin("x")` 条件注册，且必须注册在 `.layer(Extension(...))` 之前。插件为构建期静态配置（与 Payload 一致），Admin「系统配置」页只读展示已启用插件，无运行时开关；启用或禁用需改 `main.rs` 后重启。详见 `docs/15`。
 
 ## 6. API 速查
 

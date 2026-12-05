@@ -1,4 +1,4 @@
-# 04 — 配置与 Schema 引擎
+# 03 — 配置与 Schema 引擎
 
 > 对应 Payload 的 Config / Collection Configs / Fields。来源见文末。
 

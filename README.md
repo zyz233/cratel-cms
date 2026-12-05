@@ -34,7 +34,7 @@ cd cratel-cms
 - [`QUICKSTART.md`](QUICKSTART.md) — 从零到自定义站点（10 分钟）
 - [`使用手册.md`](使用手册.md) — 已实现功能、字段类型、配置约定
 - `README.md` 后续章节 — 配置文件、功能清单、API、部署
-- [`docs/19-发布与外网部署流程.md`](docs/19-发布与外网部署流程.md) — Pingora + cloudflared 发布流程
+- [`docs/14-发布与外网部署流程.md`](docs/14-发布与外网部署流程.md) — Pingora + cloudflared 发布流程
 
 ## 当前状态
 
@@ -69,24 +69,24 @@ cd cratel-cms
 - 关系填充：`GET /api/{collection}?depth=1` 或单条 `?depth=1`，Relationship 字段从 doc_id 替换为关联文档（带目标集合读权限校验）。
 - 上传：`POST /api/{collection}/upload`（multipart 字段 `file`），`GET /media/{doc_id}` 读取；目录由 `CMS_UPLOAD_DIR` 指定，MIME 白名单与大小上限在 `UploadConfig` 中配置。
 - 版本草稿：`PATCH /api/{collection}/{id}?draft=true` 存草稿，`GET .../versions` 列表，`GET /api/{collection}/{id}?version={id}` 读取，`POST .../versions/{id}/publish` 发布。
-- 区块化官网：`pages` + `news` 集合、Blocks 字段、Admin 可视化区块编辑器；4 种基础区块（文本 / 富文本 / 图片 / 视频）；公开路由 `GET /site/{slug}`、示例短路由（`/about`、`/contact`、`/solutions`、`/solutions/{slug}` 等）、`GET /news`（栏目筛选/分页）、`GET /news/{slug}`（上下篇/相关/JSON-LD）、`/sitemap.xml`、`/robots.txt`（详见 `docs/19`）。
+- 区块化官网：`pages` + `news` 集合、Blocks 字段、Admin 可视化区块编辑器；4 种基础区块（文本 / 富文本 / 图片 / 视频）；公开路由 `GET /site/{slug}`、示例短路由（`/about`、`/contact`、`/solutions`、`/solutions/{slug}` 等）、`GET /news`（栏目筛选/分页）、`GET /news/{slug}`（上下篇/相关/JSON-LD）、`/sitemap.xml`、`/robots.txt`（详见 `docs/14`）。
 - Globals 单例：`GET/PATCH /api/globals/{slug}` + Admin「全局配置」编辑页；`site.rs` 读取 `site-settings` / `nav` / `footer` 渲染 header、footer 与 SEO meta，默认公开读、仅 admin 可写。
 - 结构化字段：`Field::sub_fields` 驱动 Array/Group 控件（增删行、排序、递归嵌套）；Relationship/Upload 选择器支持下拉选择与直接上传；媒体库 `/media` 支持上传、预览、删除与复制 ID。
 - 富文本与列表查询：RichText 控件带 Markdown 工具栏与预览，官网同步渲染；列表支持 `?q=` 全文搜索（跳过私有字段）、字段等值筛选、排序与分页控件。
 - 发布流与版本：编辑页支持保存草稿、版本列表、载入与发布，REST 响应返回 `status`。
 - 媒体与 SEO：上传自动生成 thumbnail/medium 变体（`?size=` 读取）；`pages.meta` 为 Group 字段并输出 `og:*` 标签。
-- 可选插件：`Config::new()` 默认不启用任何插件；SEO、统计代码、跨集合搜索、多语言以插件提供，用户按需 `.plugin(...)` 引入。详见 `docs/21`。
+- 可选插件：`Config::new()` 默认不启用任何插件；SEO、统计代码、跨集合搜索、多语言以插件提供，用户按需 `.plugin(...)` 引入。详见 `docs/15`。
 - 页面预览：编辑 `pages` 文档时始终显示「预览」按钮，打开发布页，属框架默认能力，不依赖插件。
 - 多语言（插件）：`i18n` 插件通过 `?lang=` 覆盖页面标题/区块并注入 `hreflang`，默认不启用。
-- 系统配置：`#/system` 展示系统概览与已启用插件（只读）；插件在后端 `main.rs` 中显式 `.plugin(...)` 启用，修改后需重新编译并重启（详见 `docs/21`）。
+- 系统配置：`#/system` 展示系统概览与已启用插件（只读）；插件在后端 `main.rs` 中显式 `.plugin(...)` 启用，修改后需重新编译并重启（详见 `docs/15`）。
 - 自定义组件：`registerFieldControl` / `registerBlockRenderer` 扩展字段控件与区块编辑 UI。
 - 列表查询：`?title=beta` 等值 where、`?sort=-views` 单字段排序、`?limit=2&page=2` 分页（T05）。
-- 迁移与运维：`cratel migrate {status|up|rollback}`；开发用 `./start.sh`，生产用 systemd 或你自己的进程管理器（见 `docs/18`）。
-- 已覆盖验收用例：T01-T08、T10、T12；手工安全用例与已知边界见 `docs/17`。
+- 迁移与运维：`cratel migrate {status|up|rollback}`；开发用 `./start.sh`，生产用 systemd 或你自己的进程管理器（见 `docs/13`）。
+- 已覆盖验收用例：T01-T08、T10、T12；手工安全用例与已知边界见 `docs/12`。
 - 官网样式由框架内置 CSS 提供，可通过 `templates/style.css` 覆盖。
 - 邮件通知：后台配置 `email-settings` 与「留言通知邮箱」后，新留言异步发 SMTP 邮件；未配置则跳过。
 - 前后台域隔离：`CMS_DUAL_PORT=1` 启用双端口，站点端口无 Admin、后台端口无官网；nginx 模板见 `deploy/nginx.conf.example`。
-- 已知缺口：GraphQL、用户角色管理 UI、S3 分片上传、实时 Live Preview（见 `docs/17`）。
+- 已知缺口：GraphQL、用户角色管理 UI、S3 分片上传、实时 Live Preview（见 `docs/12`）。
 
 ## AI 工具入口
 
@@ -96,21 +96,21 @@ cd cratel-cms
 
 | 编号 | 文档 | 内容 |
 |---|---|---|
-| 00 | [项目概览与边界](docs/00-项目概览与边界.md) | 是什么、适合谁、当前能力、明确不做、状态 |
+| 01 | [项目概览与边界](docs/01-项目概览与边界.md) | 是什么、适合谁、当前能力、明确不做、状态 |
 | 02 | [总体架构](docs/02-总体架构.md) | 进程模型、模块职责、请求链路、目录 |
-| 04 | [配置与Schema引擎](docs/04-配置与Schema引擎.md) | Collection/Field/Global 模型、字段类型、配置解析 |
-| 05 | [数据层设计](docs/05-数据层设计.md) | 通用 documents 表、索引、关系、迁移、事务 |
-| 06 | [Local与REST_API](docs/06-Local与REST_API.md) | Repository 接口、REST 路由、查询参数、错误码 |
-| 07 | [Admin_UI生成](docs/07-Admin_UI生成.md) | SPA + rust-embed、schema→UI 映射、列表/编辑视图 |
-| 08 | [认证与访问控制](docs/08-认证与访问控制.md) | JWT+Argon2、三级访问控制、角色模型 |
-| 09 | [Hooks与生命周期](docs/09-Hooks与生命周期.md) | Hook 点、执行顺序、事务边界、错误处理 |
-| 10 | [媒体与上传](docs/10-媒体与上传.md) | 文件存储、图片处理、媒体权限 |
-| 11 | [版本与草稿](docs/11-版本与草稿.md) | versions 表、draft/publish、预览 |
-| 14 | [测试策略](docs/14-测试策略.md) | 单元/集成/API/UI/安全测试与验证命令 |
-| 17 | [安全用例清单](docs/17-安全用例清单.md) | 自动化回归覆盖、手工用例、已知安全边界 |
-| 18 | [部署与运维手册](docs/18-部署与运维手册.md) | 端口/目录、环境变量、迁移、控制脚本、代理域名、回滚 |
-| 19 | [发布与外网部署](docs/19-发布与外网部署流程.md) | 域名/隧道/代理、前端嵌入、三层验证、回滚 |
-| 21 | [插件系统](docs/21-插件系统.md) | 可选能力插件化、字段/Global/head/transform 贡献、内置插件与后台开关 |
+| 03 | [配置与Schema引擎](docs/03-配置与Schema引擎.md) | Collection/Field/Global 模型、字段类型、配置解析 |
+| 04 | [数据层设计](docs/04-数据层设计.md) | 通用 documents 表、索引、关系、迁移、事务 |
+| 05 | [Local与REST_API](docs/05-Local与REST_API.md) | Repository 接口、REST 路由、查询参数、错误码 |
+| 06 | [Admin_UI生成](docs/06-Admin_UI生成.md) | SPA + rust-embed、schema→UI 映射、列表/编辑视图 |
+| 07 | [认证与访问控制](docs/07-认证与访问控制.md) | JWT+Argon2、三级访问控制、角色模型 |
+| 08 | [Hooks与生命周期](docs/08-Hooks与生命周期.md) | Hook 点、执行顺序、事务边界、错误处理 |
+| 09 | [媒体与上传](docs/09-媒体与上传.md) | 文件存储、图片处理、媒体权限 |
+| 10 | [版本与草稿](docs/10-版本与草稿.md) | versions 表、draft/publish、预览 |
+| 11 | [测试策略](docs/11-测试策略.md) | 单元/集成/API/UI/安全测试与验证命令 |
+| 12 | [安全用例清单](docs/12-安全用例清单.md) | 自动化回归覆盖、手工用例、已知安全边界 |
+| 13 | [部署与运维手册](docs/13-部署与运维手册.md) | 端口/目录、环境变量、迁移、控制脚本、代理域名、回滚 |
+| 14 | [发布与外网部署](docs/14-发布与外网部署流程.md) | 域名/隧道/代理、前端嵌入、三层验证、回滚 |
+| 15 | [插件系统](docs/15-插件系统.md) | 可选能力插件化、字段/Global/head/transform 贡献、内置插件与后台开关 |
 
 ## 设计取舍
 

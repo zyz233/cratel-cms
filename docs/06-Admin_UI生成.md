@@ -1,4 +1,4 @@
-# 07 — Admin UI 自动生成
+# 06 — Admin UI 自动生成
 
 > 对应 Payload 的 Admin Panel："auto-generated React UI that matches the shape of your data"。
 
