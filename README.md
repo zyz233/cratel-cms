@@ -85,7 +85,7 @@ cd cratel-cms
 - 已覆盖验收用例：T01-T08、T10、T12；手工安全用例与已知边界见 `docs/12`。
 - 官网样式由框架内置 CSS 提供，可通过 `templates/style.css` 覆盖。
 - 邮件通知：后台配置 `email-settings` 与「留言通知邮箱」后，新留言异步发 SMTP 邮件；未配置则跳过。
-- 前后台域隔离：`CMS_DUAL_PORT=1` 启用双端口，站点端口无 Admin、后台端口无官网；需要 nginx 时见 `deploy/nginx-dual-port.conf.example`，普通部署用 Caddy 或 Cloudflare Tunnel 即可。
+- 前后台域隔离：`CMS_DUAL_PORT=1` 启用双端口，站点端口无 Admin、后台端口无官网；需要代理时优先 Pingora，见 `docs/16`，nginx 双端口示例在 `deploy/nginx-dual-port.conf.example`。
 - 已知缺口：GraphQL、用户角色管理 UI、S3 分片上传、实时 Live Preview（见 `docs/12`）。
 
 ## AI 工具入口
@@ -111,6 +111,7 @@ cd cratel-cms
 | 13 | [部署与运维手册](docs/13-部署与运维手册.md) | 端口/目录、环境变量、迁移、控制脚本、代理域名、回滚 |
 | 14 | [发布与外网部署](docs/14-发布与外网部署流程.md) | 域名/隧道/代理、前端嵌入、三层验证、回滚 |
 | 15 | [插件系统](docs/15-插件系统.md) | 可选能力插件化、字段/Global/head/transform 贡献、内置插件与后台开关 |
+| 16 | [Pingora 代理](docs/16-Pingora代理.md) | 单端口/双端口 Pingora 示例、构建、Cloudflare 接入 |
 
 ## 设计取舍
 

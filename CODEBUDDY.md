@@ -43,7 +43,8 @@ Node 版本：`.nvmrc` 默认 26.13.1，更高稳定版也可；非交互 shell 
 | `src/isolation.rs` | 前后台端口隔离中间件（`CMS_DUAL_PORT=1`） | 中 |
 | `src/static_files.rs` | Admin SPA / API fallback + `/assets/{path}` 静态资源 | 中 |
 | `static/` | 静态资源，通过 `/assets/` 访问 | 低 |
-| `deploy/nginx-dual-port.conf.example` | 前后台双域 nginx 配置示例（可选） | 低 |
+| `deploy/pingora-proxy.example.rs` | Pingora 单/双端口代理示例（优先） | 低 |
+| `deploy/nginx-dual-port.conf.example` | 前后台双域 nginx 示例（可选兜底） | 低 |
 | `docs/` | 00-21 设计、安全、部署、区块官网、插件、框架对照 | 参考 |
 
 ## 4. 数据模型（关键约定）
@@ -205,7 +206,7 @@ let books = Collection::new("books")
 | 新闻列表 / 详情 | **已实现** | `/news` 栏目筛选与分页；`/news/{slug}` 正文、上下篇、相关、JSON-LD |
 | sitemap / robots | **已实现** | `/sitemap.xml`、`/robots.txt`，域名由 `CMS_SITE_URL` 指定 |
 | 邮件通知 | **已实现** | `email-settings` Global + 留言异步 SMTP 发送，未配置则跳过 |
-| 前后台域隔离 | **已实现** | `CMS_DUAL_PORT=1` 双端口中间件 + nginx 模板 |
+| 前后台域隔离 | **已实现** | `CMS_DUAL_PORT=1` 双端口中间件 + Pingora/nginx 示例 |
 | 用户角色管理 UI | 未实现 | 后端角色权限已有，UI 待补 |
 
 ### 后续改进方向

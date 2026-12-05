@@ -1,6 +1,6 @@
 # 可选：前后台双端口隔离的 nginx 反向代理示例。
 # 只在 CMS_DUAL_PORT=1、并且你想用两个域名分别暴露站点和后台时需要。
-# 普通单端口部署直接用 Caddy、Cloudflare Tunnel 或任意反向代理即可，不需要这个文件。
+# 普通单端口部署优先用 Pingora（见 docs/16-Pingora代理.md），也可用 Caddy 或 Cloudflare Tunnel；不需要这个文件。
 # 把 6502 / 9501 换成你的 CMS_PORT / CMS_ADMIN_PORT。
 
 upstream cratel_site  { server 127.0.0.1:6502; }
