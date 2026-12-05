@@ -20,23 +20,14 @@ const collection = computed(() =>
 )
 const pageSlug = computed(() => String(form.slug ?? ''))
 
-// 当前登录用户，用于判断能不能改这个 auth 用户的密码。
+// 当前登录用户，用于判断能不能在用户表单里直接设置密码。
 const currentUser = ref<Doc | null>(null)
 const isAuthCollection = computed(() => collection.value?.auth === true)
-const isSelf = computed(() => Boolean(currentUser.value?.id) && currentUser.value?.id === id.value)
 const isAdmin = computed(() =>
   Array.isArray(currentUser.value?.roles) && currentUser.value.roles.includes('admin'),
 )
-const canChangePassword = computed(
-  () => isAuthCollection.value && !isNew.value && (isSelf.value || isAdmin.value),
-)
-const showPassword = ref(false)
-const passwordCurrent = ref('')
-const passwordNext = ref('')
-const passwordConfirm = ref('')
-const passwordSaving = ref(false)
-const passwordError = ref('')
-const passwordNotice = ref('')
+const canSetPassword = computed(() => isAuthCollection.value && isAdmin.value)
+const newPassword = ref('')
 
 function preview() {
   if (pageSlug.value) window.open(`/site/${pageSlug.value}`, '_blank')
@@ -162,64 +153,39 @@ async function load() {
 
 watch([slug, id], load, { immediate: true })
 
-function payload(): Record<string, unknown> {
+function payload(includePassword = false): Record<string, unknown> {
   const data: Record<string, unknown> = {}
   for (const field of collection.value?.fields ?? []) {
     const value = form[field.name]
     if (field.private && (value === '' || value === null || value === undefined)) continue
     data[field.name] = value ?? null
   }
+  if (includePassword && canSetPassword.value && newPassword.value) {
+    data.password = newPassword.value
+  }
   return data
 }
 
-async function changePassword() {
-  if (passwordSaving.value) return
-  passwordError.value = ''
-  passwordNotice.value = ''
-  if (isSelf.value && !passwordCurrent.value) {
-    passwordError.value = '请输入当前密码'
-    return
-  }
-  if (passwordNext.value.length < 8) {
-    passwordError.value = '新密码至少 8 个字符'
-    return
-  }
-  if (passwordNext.value !== passwordConfirm.value) {
-    passwordError.value = '两次输入的新密码不一致'
-    return
-  }
-  passwordSaving.value = true
-  try {
-    await api.changePassword({
-      current_password: isSelf.value ? passwordCurrent.value : undefined,
-      new_password: passwordNext.value,
-      user_id: id.value,
-    })
-    passwordCurrent.value = ''
-    passwordNext.value = ''
-    passwordConfirm.value = ''
-    passwordNotice.value = isSelf.value ? '密码已修改，当前会话保留' : '密码已重置，该用户的登录会话已失效'
-  } catch (cause) {
-    passwordError.value = cause instanceof ApiError ? cause.message : '修改密码失败'
-  } finally {
-    passwordSaving.value = false
-  }
-}
 
 async function save() {
   if (saving.value || loading.value) return
+  if (newPassword.value && newPassword.value.length < 8) {
+    error.value = '密码至少 8 个字符'
+    return
+  }
   saving.value = true
   error.value = ''
   notice.value = ''
   try {
     if (isNew.value) {
-      const created = await api.create(slug.value, payload())
+      const created = await api.create(slug.value, payload(true))
       await router.push(`/collections/${slug.value}/${created.id}`)
       notice.value = '创建成功'
     } else {
-      await api.update(slug.value, id.value, payload())
+      await api.update(slug.value, id.value, payload(true))
       notice.value = '保存成功'
     }
+    newPassword.value = ''
   } catch (cause) {
     error.value = cause instanceof ApiError ? cause.message : '保存失败'
   } finally {
@@ -286,46 +252,11 @@ async function remove() {
         {{ isNew ? '按 schema 自动生成表单' : `ID: ${id} · 状态：${status === 'draft' ? '草稿' : '已发布'}` }}
       </p>
     </div>
-    <div style="display: flex; gap: 8px">
-      <button v-if="canChangePassword" class="btn btn-outline" type="button" @click="showPassword = !showPassword">
-        修改密码
-      </button>
-      <button class="btn btn-outline" @click="router.push(`/collections/${slug}`)">返回列表</button>
-    </div>
+    <button class="btn btn-outline" @click="router.push(`/collections/${slug}`)">返回列表</button>
   </div>
 
   <div v-if="error" class="alert alert-error">{{ error }}</div>
   <div v-if="notice" class="alert alert-info">{{ notice }}</div>
-
-  <div v-if="canChangePassword && showPassword" class="card card-body" style="max-width: 680px; margin-bottom: 18px">
-    <h2 class="section-title">修改密码</h2>
-    <p class="field-hint" style="margin-bottom: 16px">
-      {{ isSelf ? "修改自己的密码需要验证当前密码。修改后其他设备上的登录会失效。" : "你是管理员，可以直接重置该用户的密码，不需要旧密码。重置后该用户的所有登录会话会失效。" }}
-    </p>
-    <div v-if="passwordError" class="alert alert-error">{{ passwordError }}</div>
-    <div v-if="passwordNotice" class="alert alert-info">{{ passwordNotice }}</div>
-    <form class="field-list" @submit.prevent="changePassword">
-      <div v-if="isSelf" class="field-row">
-        <label>当前密码</label>
-        <input v-model="passwordCurrent" type="password" autocomplete="current-password" required />
-      </div>
-      <div class="field-row">
-        <label>新密码</label>
-        <input v-model="passwordNext" type="password" autocomplete="new-password" minlength="8" required />
-        <div class="field-hint">至少 8 个字符。</div>
-      </div>
-      <div class="field-row">
-        <label>确认新密码</label>
-        <input v-model="passwordConfirm" type="password" autocomplete="new-password" minlength="8" required />
-      </div>
-      <div class="form-actions">
-        <button class="btn btn-primary" type="submit" :disabled="passwordSaving">
-          {{ passwordSaving ? "保存中…" : "保存新密码" }}
-        </button>
-        <button class="btn btn-outline" type="button" @click="showPassword = false">取消</button>
-      </div>
-    </form>
-  </div>
 
   <div v-if="!collection" class="card empty-state">
     <strong>未找到集合定义</strong>
@@ -365,12 +296,26 @@ async function remove() {
       <div v-if="loading" class="field-hint">加载中…</div>
       <div v-else class="field-list">
         <FieldControl
-          v-for="field in collection.fields.filter((f) => f.name !== 'meta')"
+          v-for="field in collection.fields.filter((f) => f.name !== 'meta' && f.name !== 'password_hash')"
           :key="field.name"
           :field="field"
           :model-value="form[field.name]"
           @update:model-value="form[field.name] = $event"
         />
+        <div v-if="canSetPassword" class="field-row">
+          <label>密码</label>
+          <input
+            v-model="newPassword"
+            type="password"
+            autocomplete="new-password"
+            minlength="8"
+            :required="isNew"
+            placeholder="留空表示不修改"
+          />
+          <div class="field-hint">
+            {{ isNew ? "新建用户必须设置密码，至少 8 位。" : "留空表示不修改；保存后该用户的其他登录会话会失效。" }}
+          </div>
+        </div>
       </div>
 
       <div class="form-actions">

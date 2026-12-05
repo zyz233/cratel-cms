@@ -234,6 +234,44 @@ fn client_ip(headers: &HeaderMap) -> Option<String> {
         })
 }
 
+/// 把管理后台表单里的 password 字段转成 password_hash。
+/// 只允许 admin 通过通用创建/更新写密码；普通用户改自己密码走 /api/auth/change-password。
+fn take_password_field(
+    def: &Collection,
+    data: &mut Value,
+    principal: &Principal,
+) -> ApiResult<bool> {
+    if !def.auth {
+        return Ok(false);
+    }
+    let Some(object) = data.as_object_mut() else {
+        return Ok(false);
+    };
+    let Some(raw) = object.remove("password") else {
+        return Ok(false);
+    };
+    if raw.is_null() {
+        return Ok(false);
+    }
+    let Some(password) = raw.as_str() else {
+        return Err(bad_request("password 必须是字符串"));
+    };
+    if password.is_empty() {
+        return Ok(false);
+    }
+    if !principal.has_role("admin") {
+        return Err(forbidden("只有管理员可以直接设置用户密码"));
+    }
+    if password.len() < 8 {
+        return Err(bad_request("密码至少 8 个字符"));
+    }
+    if password.len() > 128 {
+        return Err(bad_request("密码不能超过 128 个字符"));
+    }
+    let hash = hash_password(password).map_err(internal_error)?;
+    object.insert("password_hash".to_string(), json!(hash));
+    Ok(true)
+}
 /// POST /api/:collection — 创建。
 pub async fn create(
     Extension(state): Extension<AppState>,
@@ -254,6 +292,7 @@ pub async fn create(
     {
         data["ip"] = json!(ip);
     }
+    take_password_field(def, &mut data, &principal)?;
     validate_write_access(def, &principal, &data)?;
     let mut context = HookContext {
         collection: collection.clone(),
@@ -297,7 +336,7 @@ pub async fn update(
     Path((collection, id)): Path<(String, String)>,
     Query(query): Query<UpdateQuery>,
     headers: HeaderMap,
-    Json(data): Json<Value>,
+    Json(mut data): Json<Value>,
 ) -> ApiResult<Json<Value>> {
     let def = collection_def(&state, &collection)?;
     let principal = principal_from_headers(&state, &headers).await;
@@ -308,6 +347,10 @@ pub async fn update(
     let existing = find_in_collection(&state, &collection, &id).await?;
     require_access(&def.access.update, &principal, Some(&existing))?;
 
+    let password_changed = take_password_field(def, &mut data, &principal)?;
+    if password_changed && query.draft.unwrap_or(false) {
+        return Err(bad_request("草稿不能修改密码"));
+    }
     validate_write_access(def, &principal, &data)?;
     let mut merged = merge_patch(&existing.data, &data);
     let context = HookContext {
@@ -316,6 +359,24 @@ pub async fn update(
         actor: principal.user_id.clone(),
         doc_id: Some(id.clone()),
     };
+    if password_changed {
+        let mut sessions = merged
+            .get("sessions")
+            .and_then(Value::as_object)
+            .cloned()
+            .unwrap_or_default();
+        sessions.clear();
+        if principal.user_id.as_deref() == Some(id.as_str())
+            && let Some(token) = extract_token(&headers)
+            && let Ok(claims) = verify_token(token, &state.auth)
+        {
+            sessions.insert(
+                claims.sid,
+                json!(chrono_now_secs() + state.auth.token_ttl as i64),
+            );
+        }
+        merged["sessions"] = Value::Object(sessions);
+    }
     run_before(&def.hooks.before_validate, &context, &mut merged)
         .map_err(|error| bad_request(&error))?;
     validate_required(&state.config, &collection, &merged)?;
