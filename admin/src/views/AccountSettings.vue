@@ -52,7 +52,7 @@ async function submit() {
 <template>
   <div class="page-head">
     <div>
-      <h1 class="page-title">账号设置</h1>
+      <h1 class="page-title">修改密码</h1>
       <p class="page-subtitle">{{ String(user?.email ?? '') }}</p>
     </div>
   </div>

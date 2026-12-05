@@ -88,6 +88,27 @@ button, input, select, textarea { font: inherit; }
 }
 .topbar-title { font-weight: 600; font-size: 15px; }
 .topbar-user { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 13px; }
+.user-menu { position: relative; }
+.user-trigger {
+  border: 0; background: transparent; color: var(--muted); font: inherit;
+  cursor: pointer; padding: 6px 4px; border-radius: 6px;
+}
+.user-trigger:hover { background: var(--bg); color: var(--text); }
+.user-caret { font-size: 10px; margin-left: 2px; }
+.user-menu-panel {
+  position: absolute; right: 0; top: calc(100% + 6px); z-index: 20;
+  min-width: 132px; padding: 6px; background: var(--surface);
+  border: 1px solid var(--border); border-radius: 10px;
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.12);
+}
+.user-menu-item {
+  display: block; width: 100%; box-sizing: border-box;
+  padding: 8px 10px; border: 0; border-radius: 7px;
+  background: transparent; color: var(--text); font: inherit;
+  text-align: left; text-decoration: none; cursor: pointer;
+}
+.user-menu-item:hover { background: var(--bg); }
+.user-menu-danger { color: var(--danger); }
 .content { padding: 28px; max-width: 1100px; width: 100%; }
 
 .page-head {

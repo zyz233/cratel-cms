@@ -11,6 +11,8 @@ const slug = computed(() => String(route.params.slug ?? ''))
 const collection = computed(() =>
   schema.value?.collections.find((item) => item.slug === slug.value) ?? null,
 )
+const isAuthCollection = computed(() => collection.value?.auth === true)
+
 const columns = computed(() => {
   const def = collection.value
   if (!def) return [] as string[]
@@ -132,7 +134,7 @@ watch(slug, () => {
       </p>
     </div>
     <button class="btn btn-primary" @click="router.push(`/collections/${slug}/new`)">
-      新建文档
+      {{ isAuthCollection ? '新建用户' : '新建文档' }}
     </button>
   </div>
 
@@ -208,7 +210,7 @@ watch(slug, () => {
             <td :colspan="columns.length + 1">
               <div class="empty-state">
                 <strong>暂无文档</strong>
-                <span>点击右上角「新建文档」创建第一条记录。</span>
+                <span>点击右上角「{{ isAuthCollection ? '新建用户' : '新建文档' }}」创建第一条记录。</span>
               </div>
             </td>
           </tr>

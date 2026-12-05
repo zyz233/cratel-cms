@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { api, type Doc } from './api/client'
 import { loadSchema, schema, schemaError } from './store'
@@ -9,11 +9,12 @@ const route = useRoute()
 const router = useRouter()
 const user = ref<Doc | null>(null)
 const ready = ref(false)
+const userMenuOpen = ref(false)
 
 const title = computed(() => {
   if (route.path === '/') return '概览'
   if (route.path === '/system') return '系统配置'
-  if (route.path === '/account') return '账号设置'
+  if (route.path === '/account') return '修改密码'
   return 'Cratel CMS'
 })
 
@@ -24,7 +25,12 @@ const visibleCollections = computed(() =>
   (schema.value?.collections ?? []).filter((collection) => !collection.auth || isAdmin.value),
 )
 
+function closeUserMenu() {
+  userMenuOpen.value = false
+}
+
 onMounted(async () => {
+  document.addEventListener('click', closeUserMenu)
   await loadSchema()
   ready.value = true
   try {
@@ -34,7 +40,12 @@ onMounted(async () => {
   }
 })
 
+onUnmounted(() => {
+  document.removeEventListener('click', closeUserMenu)
+})
+
 async function logout() {
+  userMenuOpen.value = false
   try {
     await api.logout()
   } catch {
@@ -85,17 +96,21 @@ async function logout() {
       <router-link to="/system" class="nav-item" :class="{ active: route.path === '/system' }">
         <span class="label">系统配置</span>
       </router-link>
-      <router-link to="/account" class="nav-item" :class="{ active: route.path === '/account' }">
-        <span class="label">账号设置</span>
-      </router-link>
     </aside>
 
     <div class="main">
       <header class="topbar">
         <div class="topbar-title">{{ title }}</div>
         <div class="topbar-user">
-          <span>{{ String(user?.email ?? '管理员') }}</span>
-          <button class="btn btn-ghost btn-sm" @click="logout">退出</button>
+          <div class="user-menu">
+            <button class="user-trigger" type="button" @click.stop="userMenuOpen = !userMenuOpen">
+              {{ String(user?.email ?? "管理员") }} <span class="user-caret">▾</span>
+            </button>
+            <div v-if="userMenuOpen" class="user-menu-panel" @click.stop>
+              <router-link to="/account" class="user-menu-item" @click="userMenuOpen = false">修改密码</router-link>
+              <button class="user-menu-item user-menu-danger" type="button" @click="logout">退出登录</button>
+            </div>
+          </div>
         </div>
       </header>
       <main class="content">
