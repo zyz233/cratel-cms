@@ -102,6 +102,7 @@ pub async fn list(
 ) -> ApiResult<Json<Value>> {
     let def = collection_def(&state, &collection)?;
     let principal = principal_from_headers(&state, &headers).await;
+    require_auth_admin(def, &principal)?;
     require_collection_access(&def.access.read, &principal)?;
 
     let ListParams {
@@ -199,6 +200,7 @@ pub async fn get_one(
 ) -> ApiResult<Json<Value>> {
     let def = collection_def(&state, &collection)?;
     let principal = principal_from_headers(&state, &headers).await;
+    require_auth_admin(def, &principal)?;
     let doc = find_in_collection(&state, &collection, &id).await?;
     require_access(&def.access.read, &principal, Some(&doc))?;
     if let Some(version_id) = &query.version {
@@ -281,6 +283,7 @@ pub async fn create(
 ) -> ApiResult<(StatusCode, Json<Value>)> {
     let def = collection_def(&state, &collection)?;
     let principal = principal_from_headers(&state, &headers).await;
+    require_auth_admin(def, &principal)?;
     require_collection_access(&def.access.create, &principal)?;
 
     let mut data = data;
@@ -344,6 +347,7 @@ pub async fn update(
         return Err(bad_request("请求体必须是 JSON 对象"));
     }
 
+    require_auth_admin(def, &principal)?;
     let existing = find_in_collection(&state, &collection, &id).await?;
     require_access(&def.access.update, &principal, Some(&existing))?;
 
@@ -414,6 +418,7 @@ pub async fn delete(
 ) -> ApiResult<StatusCode> {
     let def = collection_def(&state, &collection)?;
     let principal = principal_from_headers(&state, &headers).await;
+    require_auth_admin(def, &principal)?;
     let existing = find_in_collection(&state, &collection, &id).await?;
     require_access(&def.access.delete, &principal, Some(&existing))?;
 
@@ -1255,6 +1260,13 @@ fn chrono_now_secs() -> i64 {
         .as_secs() as i64
 }
 
+/// auth 集合的用户管理只允许 admin；登录用户改自己密码走 /api/auth/change-password。
+fn require_auth_admin(def: &Collection, principal: &Principal) -> ApiResult<()> {
+    if def.auth && !principal.has_role("admin") {
+        return Err(forbidden("只有管理员可以管理用户"));
+    }
+    Ok(())
+}
 /// 集合级（尚未读取文档）的权限检查。
 fn require_collection_access(rule: &AccessRule, principal: &Principal) -> ApiResult<()> {
     if principal.has_role("admin") || matches!(rule, AccessRule::Anyone) {

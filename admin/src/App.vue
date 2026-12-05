@@ -17,6 +17,13 @@ const title = computed(() => {
   return 'Cratel CMS'
 })
 
+const isAdmin = computed(
+  () => Array.isArray(user.value?.roles) && user.value.roles.includes('admin'),
+)
+const visibleCollections = computed(() =>
+  (schema.value?.collections ?? []).filter((collection) => !collection.auth || isAdmin.value),
+)
+
 onMounted(async () => {
   await loadSchema()
   ready.value = true
@@ -48,7 +55,7 @@ async function logout() {
       <div class="brand"><span class="brand-dot"></span><span>Cratel CMS</span></div>
       <div class="nav-label">内容集合</div>
       <router-link
-        v-for="collection in schema?.collections ?? []"
+        v-for="collection in visibleCollections"
         :key="collection.slug"
         :to="collection.slug === 'media' ? '/media' : `/collections/${collection.slug}`"
         class="nav-item"
@@ -61,7 +68,7 @@ async function logout() {
       >
         <span class="label">{{ collection.label || collection.slug }}</span>
       </router-link>
-      <div v-if="!schema?.collections?.length" class="nav-empty">暂无集合</div>
+      <div v-if="!visibleCollections.length" class="nav-empty">暂无集合</div>
       <template v-if="schema?.globals?.length">
         <div class="nav-label">全局配置</div>
         <router-link

@@ -34,8 +34,10 @@ field_type = "json"
 has_role = ["admin"]
 
 [collections.access]
-create = "anyone"
+create = { has_role = ["admin"] }
+read = { has_role = ["admin"] }
 update = "owner"
+delete = { has_role = ["admin"] }
 
 [[collections]]
 slug = "posts"

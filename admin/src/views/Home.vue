@@ -1,5 +1,23 @@
 <script setup lang="ts">
+import { computed, onMounted, ref } from 'vue'
+import { api, type Doc } from '../api/client'
 import { schema } from '../store'
+
+const currentUser = ref<Doc | null>(null)
+const isAdmin = computed(
+  () => Array.isArray(currentUser.value?.roles) && currentUser.value.roles.includes('admin'),
+)
+const visibleCollections = computed(() =>
+  (schema.value?.collections ?? []).filter((collection) => !collection.auth || isAdmin.value),
+)
+
+onMounted(async () => {
+  try {
+    currentUser.value = await api.me()
+  } catch {
+    // 路由守卫会处理未登录
+  }
+})
 </script>
 
 <template>
@@ -16,7 +34,7 @@ import { schema } from '../store'
 
   <div class="grid">
     <router-link
-      v-for="collection in schema?.collections ?? []"
+      v-for="collection in visibleCollections"
       :key="collection.slug"
       :to="`/collections/${collection.slug}`"
       class="card tile"
@@ -28,7 +46,7 @@ import { schema } from '../store'
     </router-link>
   </div>
 
-  <div v-if="!schema?.collections?.length" class="card empty-state">
+  <div v-if="!visibleCollections.length" class="card empty-state">
     <strong>暂无集合</strong>
     <span>在 Rust 配置中添加 Collection 后刷新即可看到。</span>
   </div>
