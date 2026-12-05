@@ -41,6 +41,7 @@ cd cratel-cms
 - [`使用手册.md`](使用手册.md) — 已实现功能、字段类型、配置约定
 - `README.md` 后续章节 — 配置文件、功能清单、API、部署
 - [`docs/14-发布与外网部署流程.md`](docs/14-发布与外网部署流程.md) — Pingora + cloudflared 发布流程
+- [`docs/17-升级指南.md`](docs/17-升级指南.md) — 旧版本怎么升级、备份和回滚
 
 ## 当前状态
 
@@ -119,6 +120,7 @@ cd cratel-cms
 | 14 | [发布与外网部署](docs/14-发布与外网部署流程.md) | 域名/隧道/代理、前端嵌入、三层验证、回滚 |
 | 15 | [插件系统](docs/15-插件系统.md) | 可选能力插件化、字段/Global/head/transform 贡献、内置插件与后台开关 |
 | 16 | [Pingora 代理](docs/16-Pingora代理.md) | 单端口/双端口 Pingora 示例、构建、Cloudflare 接入 |
+| 17 | [升级指南](docs/17-升级指南.md) | 旧版本升级、备份、git/二进制两种方式、回滚 |
 
 ## 设计取舍
 
