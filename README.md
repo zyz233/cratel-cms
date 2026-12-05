@@ -99,25 +99,23 @@ cd cratel-cms
 要当正式账号系统，需要按项目扩展。下面这段可以按需修改后交给 AI：
 
 ```text
-请先读 AGENTS.md、README.md、docs/07-认证与访问控制.md、docs/12-安全用例清单.md、docs/17-升级指南.md，按现有 axum + libSQL + Vue 3 + 配置驱动架构扩展用户机制。不要改成 Next.js/React，不要引入重型依赖。
+请先读 AGENTS.md、README.md、docs/07-认证与访问控制.md、docs/12-安全用例清单.md，按现有 axum + libSQL + Vue 3 + 配置驱动架构扩展用户机制。不要换技术栈，不要引入重型依赖。
 
-现状：users 是 auth 集合，已有登录/登出/改密、admin-only 用户 CRUD、roles 数组；没有注册、邮箱验证、忘记密码、邀请、会话管理 UI、审计、禁用/启用、最后管理员保护。
+现状：users 是 auth 集合，已有登录/登出/改密、admin-only 的用户增删改查、roles 数组和 session 撤销；没有禁用/启用、最后管理员保护，也没有注册、邮箱验证、忘记密码。
 
-目标：做一套通用、安全、可维护的用户机制。先给一版方案和默认取舍（注册模式默认关闭或邀请制；角色默认 roles 数组 + 权限检查；邮件默认 SMTP 可空），确认后直接实现。
+目标：够用且安全的一套用户机制。先给一版方案和默认取舍（注册默认关、角色就用 roles 数组、不发邮件），我确认后再实现。
 
 必须包含：
-1. 用户模型：email、password_hash、display_name、status(active/disabled)、roles、email_verified_at、last_login_at、created/updated；不要直接暴露 password_hash。
-2. 认证：登录/登出/改密；登录失败限流；统一错误避免账号枚举；会话列表、撤销其他设备；改密或禁用后清 session。
-3. 管理员：用户列表/搜索/筛选、创建、编辑角色、重置密码、禁用/启用、删除确认；禁止删除或降级最后一个 admin；API 与 UI 双重限制。
-4. 自助：个人资料、修改密码（验证当前密码）、忘记密码/邮箱验证（启用邮件时；token 只存 hash、一次性、过期、限流、不记录明文）。
-5. 权限：admin/editor/普通用户；操作级和字段级检查；防越权、防提权；roles 只能 admin 改。
-6. 审计：登录成功/失败、改密、角色变更、禁用/删除，记录操作者、目标、时间、IP；敏感值不落日志。
-7. 迁移与兼容：新字段走迁移；旧用户可登录；备份 cms.db；不破坏现有 API。
-8. 测试：authz 矩阵（匿名/普通/admin）、最后 admin 保护、session 撤销、reset token 过期、限流、越权；cargo test、clippy、npm build。
+1. 用户模型：email、password_hash、display_name、status(active/disabled)、roles；响应和表单都不出现 password_hash。
+2. 认证：登录/登出/改密；登录失败限流；统一报错，别让人试出账号存不存在；改密或禁用后清掉 session。
+3. 管理员：列表、创建、改角色、重置密码、禁用/启用、删除（要确认）；不能删掉或降级最后一个 admin；接口和界面都要拦。
+4. 权限：admin/editor/普通用户；防越权、防提权；roles 只有 admin 能改。
+5. 迁移：新字段走迁移，旧用户还能登录，动手前备份 cms.db，不破坏现有接口。
+6. 测试：匿名/普通/admin 三种身份的权限矩阵、session 撤销、限流、越权；跑 cargo test、cargo clippy、npm build。
 
-不要做：OAuth/SMS/支付/多租户/完整 RBAC 引擎，除非我明确要求；不要为了功能引入大依赖。
+不做：邮箱验证、忘记密码、邀请、审计日志、OAuth/SMS/支付/多租户，除非我明确要求。
 
-交付：先列改动文件和验收步骤，再实现；完成后给测试结果、默认管理员/改密方式、迁移和回滚说明。
+交付：先列要改的文件和验收步骤，再动手；完成后给测试结果和回滚办法。
 ```
 
 ## AI 工具入口
