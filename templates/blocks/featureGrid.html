@@ -1,0 +1,12 @@
+<section style="max-width:1120px;margin:0 auto;padding:56px 24px">
+  {% set items = block.itemsJson | json_parse %}
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:24px">
+  {% for item in items %}
+    <div style="background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:28px">
+      <div style="font-size:28px;color:#4f46e5">{{ item.icon | default('✦') }}</div>
+      <h3 style="font-size:17px;margin:12px 0 8px">{{ item.title }}</h3>
+      <p style="font-size:14px;color:#64748b;margin:0">{{ item.desc }}</p>
+    </div>
+  {% endfor %}
+  </div>
+</section>

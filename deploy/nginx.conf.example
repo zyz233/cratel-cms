@@ -1,0 +1,40 @@
+# 前后台域隔离示例（同一程序双端口，两个 server 分别指向）
+# 本地启用：CMS_DUAL_PORT=1 CMS_PORT=6502 CMS_ADMIN_PORT=9501 ./cratel
+
+upstream cratel_site  { server 127.0.0.1:6502; }
+upstream cratel_admin { server 127.0.0.1:9501; }
+
+server {
+    listen 80;
+    server_name www.example.com;
+    client_max_body_size 100m;
+
+    location /site/ { proxy_pass http://cratel_site; proxy_set_header Host $host; }
+    location = /site { return 301 /site/home; }
+    location = /news { proxy_pass http://cratel_site; }
+    location /news/ { proxy_pass http://cratel_site; }
+    location = /sitemap.xml { proxy_pass http://cratel_site; }
+    location = /robots.txt { proxy_pass http://cratel_site; }
+    location /assets/ { proxy_pass http://cratel_site; }
+    location /media/ { proxy_pass http://cratel_site; }
+
+    # 公开 API
+    location = /api/_search { proxy_pass http://cratel_site; }
+
+    location = / { return 301 /site/home; }
+    location /admin { return 404; }
+    location / { return 404; }
+}
+
+server {
+    listen 80;
+    server_name admin.example.com;
+    client_max_body_size 100m;
+
+    location / {
+        proxy_pass http://cratel_admin;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Port 9501;
+    }
+}

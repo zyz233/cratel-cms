@@ -1,0 +1,5 @@
+<section style="background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;padding:88px 24px;text-align:center">
+  <h1 style="font-size:44px;margin:0 0 16px">{{ block.title }}</h1>
+  {% if block.subtitle %}<p style="font-size:18px;opacity:.92;margin:0 0 28px">{{ block.subtitle }}</p>{% endif %}
+  {% if block.ctaText %}<a href="{{ block.ctaUrl | default('#') }}" style="display:inline-block;background:#fff;color:#4f46e5;padding:12px 28px;border-radius:10px;font-weight:700">{{ block.ctaText }}</a>{% endif %}
+</section>

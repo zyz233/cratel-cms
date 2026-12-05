@@ -1,0 +1,1 @@
+<figure class="image-block"><div class="media-frame"><img src="{{ safe_url(block.url | default("")) | safe }}" alt="{{ block.alt | default("") }}" loading="lazy"></div>{% if block.caption is defined and block.caption %}<figcaption>{{ block.caption }}</figcaption>{% endif %}</figure>

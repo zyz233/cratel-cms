@@ -1,0 +1,237 @@
+# cratel 用户内容模型配置示例。
+# 复制为 content.toml 后生效；文件缺失时框架核心不含任何集合（零业务配置）。
+#
+# 说明：
+# - 字段、权限、上传、区块定义都在此声明；Hooks 是函数，无法写进 TOML，
+#   需要在 Rust 代码里用 Collection::hooks(...) 添加。
+# - 可通过 CMS_CONTENT 环境变量指定其它路径。
+# - users 集合是登录必需的（auth=true），不要删除。
+
+[[collections]]
+slug = "users"
+label = "用户"
+use_as_title = "email"
+auth = true
+
+[[collections.fields]]
+name = "email"
+field_type = "text"
+required = true
+unique = true
+
+[[collections.fields]]
+name = "password_hash"
+field_type = "text"
+required = true
+private = true
+[collections.fields.write_access]
+has_role = ["admin"]
+
+[[collections.fields]]
+name = "roles"
+field_type = "json"
+[collections.fields.write_access]
+has_role = ["admin"]
+
+[collections.access]
+create = "anyone"
+update = "owner"
+
+[[collections]]
+slug = "posts"
+label = "文章"
+use_as_title = "title"
+
+[collections.access]
+read = "anyone"
+create = "authenticated"
+update = "owner"
+delete = "owner"
+
+[[collections.fields]]
+name = "title"
+field_type = "text"
+required = true
+label = "标题"
+
+[[collections.fields]]
+name = "body"
+field_type = "rich_text"
+label = "正文"
+
+[[collections.fields]]
+name = "views"
+field_type = "number"
+label = "浏览量"
+
+[[collections]]
+slug = "media"
+label = "媒体库"
+use_as_title = "filename"
+
+[collections.access]
+read = "anyone"
+create = "authenticated"
+update = "owner"
+delete = "owner"
+
+[collections.upload]
+storage = "./uploads"
+mime_types = ["image/", "video/"]
+max_size = 5242880
+
+[[collections.fields]]
+name = "filename"
+field_type = "text"
+
+[[collections.fields]]
+name = "alt"
+field_type = "text"
+label = "替代文字"
+
+[[collections]]
+slug = "pages"
+label = "页面"
+use_as_title = "title"
+
+[collections.access]
+read = "anyone"
+create = "authenticated"
+update = "authenticated"
+delete = "authenticated"
+
+[[collections.fields]]
+name = "slug"
+field_type = "text"
+label = "URL 标识"
+required = true
+unique = true
+
+[[collections.fields]]
+name = "title"
+field_type = "text"
+label = "页面标题"
+required = true
+
+[[collections.fields]]
+name = "blocks"
+field_type = "blocks"
+label = "页面内容"
+allowed_blocks = ["text", "rich-text", "image", "video"]
+
+[[globals]]
+slug = "site-settings"
+label = "站点设置"
+
+[[globals.fields]]
+name = "siteName"
+field_type = "text"
+required = true
+label = "站点名称"
+
+[[globals]]
+slug = "nav"
+label = "导航菜单"
+
+[[globals.fields]]
+name = "items"
+field_type = "json"
+label = "导航项"
+
+[[globals]]
+slug = "footer"
+label = "页脚"
+
+[[globals.fields]]
+name = "text"
+field_type = "text"
+label = "页脚文字"
+
+[[blocks]]
+slug = "text"
+label = "文本"
+
+[[blocks.fields]]
+name = "content"
+field_type = "textarea"
+label = "文本内容"
+
+[[blocks]]
+slug = "rich-text"
+label = "富文本"
+
+[[blocks.fields]]
+name = "content"
+field_type = "rich_text"
+label = "正文"
+
+[[blocks]]
+slug = "image"
+label = "图片"
+
+[[blocks.fields]]
+name = "url"
+field_type = "text"
+label = "图片地址"
+
+[[blocks.fields]]
+name = "alt"
+field_type = "text"
+label = "替代文字"
+
+[[blocks.fields]]
+name = "caption"
+field_type = "text"
+label = "说明"
+
+[[blocks]]
+slug = "video"
+label = "视频"
+
+[[blocks.fields]]
+name = "url"
+field_type = "text"
+label = "视频地址"
+
+[[blocks.fields]]
+name = "poster"
+field_type = "text"
+label = "封面图"
+
+[[blocks.fields]]
+name = "caption"
+field_type = "text"
+label = "说明"
+
+[[blocks]]
+slug = "hero"
+label = "大标题横幅"
+
+[[blocks.fields]]
+name = "title"
+field_type = "text"
+label = "主标题"
+
+[[blocks.fields]]
+name = "subtitle"
+field_type = "text"
+label = "副标题"
+
+[[blocks.fields]]
+name = "ctaText"
+field_type = "text"
+label = "按钮文字"
+
+[[blocks.fields]]
+name = "ctaUrl"
+field_type = "text"
+label = "按钮链接"
+
+[[blocks]]
+slug = "featureGrid"
+label = "特性卡片网格"
+
+[[blocks.fields]]
+name = "itemsJson"
+field_type = "textarea"
+label = "卡片JSON"

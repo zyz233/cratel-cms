@@ -1,0 +1,44 @@
+# cratel 运行配置示例。
+# 复制为 cms.toml 后生效；缺失时全部使用内置默认值。
+# 环境变量优先级高于本文件（CMS_PORT / CMS_DB / CMS_DB_READ_CONNS 等）。
+# 密钥不写在这里：CMS_JWT_SECRET、CMS_ADMIN_PASSWORD 必须通过环境变量注入。
+
+[server]
+port = 6502
+admin_port = 9501
+dual_port = false
+site_url = "http://localhost:6502"
+
+[database]
+path = "cms.db"
+read_conns = 0          # >0 启用只读连接池，建议生产设 2-4
+pragma_tuning = true    # WAL + synchronous=NORMAL + cache_size + temp_store
+busy_timeout_ms = 5000
+cache_size_kib = -64000 # 负数为 KiB，-64000 约 64MB
+
+[upload]
+dir = "./uploads"
+max_size = 5242880      # 5MB
+mime_types = ["image/"] # 生产只保留 image/、video/
+
+[auth]
+token_ttl = 86400       # JWT / session 有效期（秒），24 小时
+admin_email = "admin"
+
+[security]
+login_max_failures = 5
+login_lock_seconds = 900
+
+[limits]
+max_versions_per_doc = 50
+page_size_default = 10
+page_size_max = 100
+news_per_page = 9
+thumbnail_width = 320
+medium_width = 800
+media_cache_max_age = 31536000
+
+[site]
+# 短路由：路径即 pages.slug，无需改 Rust。留空则不注册短路由。
+short_routes = ["about", "contact"]
+nested_short_routes = []
