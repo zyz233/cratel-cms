@@ -85,7 +85,7 @@ cd cratel-cms
 - 已覆盖验收用例：T01-T08、T10、T12；手工安全用例与已知边界见 `docs/12`。
 - 官网样式由框架内置 CSS 提供，可通过 `templates/style.css` 覆盖。
 - 邮件通知：后台配置 `email-settings` 与「留言通知邮箱」后，新留言异步发 SMTP 邮件；未配置则跳过。
-- 前后台域隔离：`CMS_DUAL_PORT=1` 启用双端口，站点端口无 Admin、后台端口无官网；nginx 模板见 `deploy/nginx.conf.example`。
+- 前后台域隔离：`CMS_DUAL_PORT=1` 启用双端口，站点端口无 Admin、后台端口无官网；需要 nginx 时见 `deploy/nginx-dual-port.conf.example`，普通部署用 Caddy 或 Cloudflare Tunnel 即可。
 - 已知缺口：GraphQL、用户角色管理 UI、S3 分片上传、实时 Live Preview（见 `docs/12`）。
 
 ## AI 工具入口

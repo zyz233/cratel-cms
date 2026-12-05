@@ -43,7 +43,7 @@ Node 版本：`.nvmrc` 默认 26.13.1，更高稳定版也可；非交互 shell 
 | `src/isolation.rs` | 前后台端口隔离中间件（`CMS_DUAL_PORT=1`） | 中 |
 | `src/static_files.rs` | Admin SPA / API fallback + `/assets/{path}` 静态资源 | 中 |
 | `static/` | 静态资源，通过 `/assets/` 访问 | 低 |
-| `deploy/nginx.conf.example` | 前后台双域 nginx 配置模板 | 低 |
+| `deploy/nginx-dual-port.conf.example` | 前后台双域 nginx 配置示例（可选） | 低 |
 | `docs/` | 00-21 设计、安全、部署、区块官网、插件、框架对照 | 参考 |
 
 ## 4. 数据模型（关键约定）

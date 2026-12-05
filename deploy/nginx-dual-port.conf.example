@@ -1,0 +1,33 @@
+# 可选：前后台双端口隔离的 nginx 反向代理示例。
+# 只在 CMS_DUAL_PORT=1、并且你想用两个域名分别暴露站点和后台时需要。
+# 普通单端口部署直接用 Caddy、Cloudflare Tunnel 或任意反向代理即可，不需要这个文件。
+# 把 6502 / 9501 换成你的 CMS_PORT / CMS_ADMIN_PORT。
+
+upstream cratel_site  { server 127.0.0.1:6502; }
+upstream cratel_admin { server 127.0.0.1:9501; }
+
+server {
+    listen 80;
+    server_name www.example.com;
+    client_max_body_size 100m;
+
+    location / {
+        proxy_pass http://cratel_site;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}
+
+server {
+    listen 80;
+    server_name admin.example.com;
+    client_max_body_size 100m;
+
+    location / {
+        proxy_pass http://cratel_admin;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}
