@@ -6,7 +6,7 @@ Cratel CMS 是一个用 Rust 写的配置驱动 CMS：网站渲染、通用数�
 
 把仓库地址交给任意能读写本地文件的 AI Agent，直接说：
 
-> 把 https://github.com/zyz233/cratel-cms 克隆到本地，读 README.md 和 QUICKSTART.md，用 ./start.sh 跑起来，打开 http://localhost:6502/，把结果告诉我。
+> 把 https://github.com/zyz233/cratel-cms 克隆到本地，读 README.md 和 QUICKSTART.md，用 ./start.sh 跑起来；它可能会自动选空闲端口，把它打印的访问地址和启动结果告诉我。
 
 AI 会按仓库里的 README / QUICKSTART 完成：环境检查 → 生成配置 → 构建前端 → 编译 → 启动 → 健康检查。需要 Rust 1.85+ 和 Node 26.13.1，`./start.sh` 会检查并提示缺什么。
 
@@ -18,7 +18,7 @@ cd cratel-cms
 ./start.sh
 ```
 
-默认地址 <http://localhost:6502/>，首次启动会生成管理员密码并只打印一次；端口可在 `cms.toml` 的 `[server].port` 或 `CMS_PORT` 改。
+默认地址是 <http://localhost:6502/>；如果 6502 被占用，`./start.sh` 会自动选一个空闲端口并在终端打印实际地址。首次启动会生成管理员密码并只打印一次；端口也可以在 `cms.toml` 的 `[server].port` 或 `CMS_PORT` 改。
 
 ## 推荐：配合 wish-workflow 体验更好（可选）
 
