@@ -4,7 +4,7 @@
 
 ## 方案：独立 SPA + rust-embed 嵌入
 
-选型反选论证见 `01-技术选型.md`。要点：
+选型要点：
 - Admin 是独立前端工程（`cratel/admin/`），构建产物为静态文件。
 - Rust 用 `rust-embed` 在编译期嵌入；开发期 feature flag 从磁盘读取（`admin_dev`）。
 - 前端只消费 REST API，不直连数据库。
@@ -67,17 +67,17 @@ GET /api/_schema
 | `description` | 是 | P1 |
 | `pagination.defaultLimit` / `limits` | 是 | P0 |
 | `listSearchableFields` | 是 | P1 |
-| `preview` / `livePreview` | 否（L5） | L5 |
+| `preview` / `livePreview` | 页面预览已实现；Live Preview 未实现 | 已实现 / 后续 |
 | `components.*` 自定义 React 组件 | 否（不复刻生态） | Out |
-| `orderable` 拖拽排序 | L5 | L5 |
+| `orderable` 拖拽排序 | 未实现 | 后续 |
 
-## 技术边界（已确认 2026-11-29）
+## 技术边界
 
 - 前端框架：**Vue 3 + Vite + TypeScript**（已锁定）。
-- 不做 SSR（反选见 `01-技术选型.md`）。
-- 富文本初期用 Markdown `textarea`，不引入重型编辑器。
+- 不做 SSR（Admin 是独立 SPA）。
+- 富文本用 Markdown 工具栏 + 预览，不引入重型编辑器。
 
-## 前端目录与构建（规划）
+## 前端目录与构建
 
 ```
 admin/
@@ -110,5 +110,5 @@ Rust 侧用 `rust-embed` 指向 `admin/dist/`；开发期用 feature flag `admin
 
 ## 资料来源
 
-- Payload Admin Panel 定义：<https://payloadcms.com/docs/getting-started/what-is-payload>（"auto-generated React UI that matches the shape of your data and extends with your own components"，访问 2026-11-29）
-- Payload `admin` 配置项清单：<https://payloadcms.com/docs/configuration/collections>（访问 2026-11-29）
+- Payload Admin Panel 定义：<https://payloadcms.com/docs/getting-started/what-is-payload>（"auto-generated React UI that matches the shape of your data and extends with your own components"）
+- Payload `admin` 配置项清单：<https://payloadcms.com/docs/configuration/collections>

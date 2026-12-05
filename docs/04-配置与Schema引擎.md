@@ -28,7 +28,7 @@ required = true
 
 ## Collection 配置模型
 
-对标 Payload Collection 顶层配置项，规划字段如下（必填仅 `slug` + `fields`）：
+对标 Payload Collection 顶层配置项，配置项如下（必填仅 `slug` + `fields`）：
 
 | 字段 | 类型 | 说明 | 优先级 |
 |---|---|---|---|
@@ -41,15 +41,15 @@ required = true
 | `hooks` | HookConfig | 生命周期回调 | P1 |
 | `versions` | VersionsConfig | 版本控制 | P2 |
 | `upload` | UploadConfig | 文件上传集合 | P2 |
-| `orderable` | bool | fractional indexing 排序 | L5 |
-| `graphql` | bool / GraphQLConfig | GraphQL 配置 | L5 |
-| `custom` | Value | 插件扩展位 | L5 |
+| `orderable` | bool | fractional indexing 排序 | 后续 |
+| `graphql` | bool / GraphQLConfig | GraphQL 配置 | 后续 |
+| `custom` | Value | 插件扩展位 | 后续 |
 | `indexes` | Vec<Index> | 复合索引 | P1 |
 | `trash` | bool | 软删除 | P2 |
 
 ## Field 类型系统
 
-Payload 官方 Fields 页未在本规划核对范围内，以下为基于 Collection 文档出现类型的规划清单，**完整类型清单待开发前二次核对官方文档**：
+Payload 官方 Fields 页未在本项目核对范围内，完整字段类型见 `src/config`；新增类型需同步 schema 与 Admin 控件：
 
 | 类型 | Rust 变体 | 说明 | 优先级 |
 |---|---|---|---|
@@ -65,8 +65,8 @@ Payload 官方 Fields 页未在本规划核对范围内，以下为基于 Collec
 | JSON | `Json` | 任意结构 | P1 |
 | 分组 | `Group` | 嵌套字段 | P1 |
 | 数组 | `Array` | 重复字段块 | P2 |
-| 虚拟 | `Virtual` | 计算字段 | L5 |
-| Join | `Join` | 反向关系（beta 特性） | L5 |
+| 虚拟 | `Virtual` | 计算字段 | 后续 |
+| Join | `Join` | 反向关系（beta 特性） | 后续 |
 
 每个 Field 的通用属性：`name`、`label`、`required`、`default_value`、`unique`、`admin`（显示配置）、`access`（字段级权限）。
 
@@ -97,6 +97,6 @@ Global::new("site_settings")
 
 ## 资料来源
 
-- Payload `What is Payload?`：<https://payloadcms.com/docs/getting-started/what-is-payload>（访问 2026-11-29）
-- Payload `Collection Configs`：<https://payloadcms.com/docs/configuration/collections>（访问 2026-11-29），其中确认了必填项 `slug`/`fields`、`timestamps` 默认生成 `createdAt`/`updatedAt`、以及 `admin`/`access`/`auth`/`hooks`/`versions`/`upload`/`orderable`/`graphQL`/`custom`/`indexes`/`trash` 等配置项
-- **待确认**：完整 Field 类型清单需访问 <https://payloadcms.com/docs/fields/overview> 核对（本规划未获取该页）
+- Payload `What is Payload?`：<https://payloadcms.com/docs/getting-started/what-is-payload>
+- Payload `Collection Configs`：<https://payloadcms.com/docs/configuration/collections>，其中确认了必填项 `slug`/`fields`、`timestamps` 默认生成 `createdAt`/`updatedAt`、以及 `admin`/`access`/`auth`/`hooks`/`versions`/`upload`/`orderable`/`graphQL`/`custom`/`indexes`/`trash` 等配置项
+- 完整字段类型见 `src/config` 与 `src/schema`。

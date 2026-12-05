@@ -14,7 +14,7 @@
 | `beforeRead` | 读取后返回前 | 数据脱敏 | P2 |
 | `afterRead` | 序列化前 | 字段加工 | P2 |
 
-> **待确认**：Hook 名称与触发顺序需对照 Payload 官方 Hooks 文档核对（本规划未获取该页）。
+> Hook 名称与触发顺序见 `src/hooks`。
 
 ## 执行顺序（创建文档）
 
@@ -48,7 +48,7 @@ collection.hooks(HookConfig {
 });
 ```
 
-Hook 是 `Arc<dyn Fn(&mut Document, &RequestContext) -> Result<()> + Send + Sync>`，可挂在 Collection 级（规划中暂不做字段级 hook）。
+Hook 是 `Arc<dyn Fn(&mut Document, &RequestContext) -> Result<()> + Send + Sync>`，可挂在 Collection 级（暂不做字段级 hook）。
 
 ## 错误处理
 
@@ -57,5 +57,5 @@ Hook 是 `Arc<dyn Fn(&mut Document, &RequestContext) -> Result<()> + Send + Sync
 
 ## 资料来源
 
-- `hooks` 配置项：<https://payloadcms.com/docs/configuration/collections>（访问 2026-11-29）
+- `hooks` 配置项：<https://payloadcms.com/docs/configuration/collections>
 - 生命周期设计：基于 Payload Hooks 概念的 Rust 化设计，**具体 hook 顺序待官方 Hooks 文档核对**

@@ -1,6 +1,6 @@
 # 06 — Local API 与 REST API
 
-> 对应 Payload 的 Local API / REST API。Local API 是 Payload 最优雅的设计，本规划必须保留。
+> 对应 Payload 的 Local API / REST API。Local API 是 Payload 最优雅的设计，本项目保留。
 
 ## Local API（进程内）
 
@@ -44,14 +44,14 @@ cms.local().delete("posts", &doc_id)?;
 
 | 参数 | 示例 | 说明 | 优先级 |
 |---|---|---|---|
-| `where` | `?where[status][equals]=published` 或简化 `?status=published` | 过滤；简化语法先做，Payload 完整语法放 L5 | P0 |
+| `where` | `?where[status][equals]=published` 或简化 `?status=published` | 过滤；简化语法先做，Payload 完整语法放 后续 | P0 |
 | `sort` | `?sort=-created_at` | 排序，`-` 降序；字段须 indexed | P0 |
 | `limit` / `page` | `?limit=10&page=2` | 分页 | P0 |
 | `depth` | `?depth=1` | 关系 populate 层级 | P1 |
 | `select` | `?select=title,slug` | 字段裁剪 | P1 |
-| `locale` | `?locale=zh` | 多语言 | L5 |
+| `locale` | `?locale=zh` | 多语言 | 后续 |
 
-> 状态：**待确认**：where 完整语法需对照 Payload 官方文档后再定，初期可只支持等值 + `in`。
+> 当前支持简化 where（等值 / `in`）；完整 Payload where 语法未实现。
 
 ## 统一响应结构
 
@@ -91,6 +91,6 @@ cms.local().delete("posts", &doc_id)?;
 
 ## 资料来源
 
-- Payload API 能力：<https://payloadcms.com/docs/getting-started/what-is-payload>（"Instant REST, GraphQL, and straight-to-DB Node.js APIs"，访问 2026-11-29）
+- Payload API 能力：<https://payloadcms.com/docs/getting-started/what-is-payload>（"Instant REST, GraphQL, and straight-to-DB Node.js APIs"）
 - Local API 概念：同上页 "straight-to-DB Node.js APIs generated from your config"
-- **待确认**：REST 响应字段与 where 语法需访问 Payload REST API / Local API 专题页核对
+- REST 响应与 where 语法以 `src/api` 为准。
