@@ -128,6 +128,16 @@ cd cratel-cms
 - **单二进制**：Admin 是独立的 Vue 3 SPA，构建后嵌进二进制；不绑定 SSR 框架，一个进程同时带前端和 API。
 - **默认轻量**：libSQL/SQLite 起步，单机可跑；需要时再换数据库或加代理。
 
+## 为什么不用 Payload
+
+不是 Payload 不好，而是它会把 Node.js / Next.js / npm 整套生态带进来；Cratel 想要的是「一个二进制 + 一个 TOML + 一个 SQLite 文件」，让没基础的用户和 AI 少碰运行时。
+
+- **运行时更轻**：发布版单二进制，Admin 已嵌入，运行时不需要 Node；数据库就是本地 SQLite 文件。
+- **更适合 AI 许愿**：集合/字段/区块用 `content.toml` 定义，页面用 MiniJinja 模板；AI 主要改配置和模板，`cratel config check` 提前校验，不用生成 React/Next 代码。
+- **部署备份简单**：单进程 + 一个 `cms.db`，备份就是拷文件；不用维护 Node 进程、Next 构建和 npm 依赖升级。
+- **出错面更小**：没有 Node 依赖树；Rust 编译期检查能挡住类型/借用问题。代价是首次编译慢、工具链更重，所以发布版直接给二进制。
+- **中文和零基础优先**：文档、Admin、错误提示都是中文语境；Payload 更成熟、生态更大，复杂内容团队仍可能更合适。
+
 ## 依赖与版本原则
 
 - 开发时优先查 <https://crates.io/> 是否有现成依赖，避免重复造轮子。
