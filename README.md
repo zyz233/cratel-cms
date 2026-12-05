@@ -38,8 +38,8 @@
 
 ## 当前可用功能
 
-- 启动：`cargo run`（后端 `:6502`），或 `cargo run --release` 得到单二进制部署（Admin 已嵌入）。
-- Admin UI：<http://localhost:6502/>；前端源码在 `admin/`，Node 版本由 `admin/.nvmrc`（26.13.1）锁定，Vite 8.4.0。改前端后执行 `cd admin && nvm use && npm install && npm run build`。
+- 启动：`cargo run`（默认后端 `:6502`，可用 `cms.toml` 的 `[server].port` 或 `CMS_PORT` 改），或 `cargo run --release` 得到单二进制部署（Admin 已嵌入）。
+- Admin UI：默认 <http://localhost:6502/>；前端源码在 `admin/`，Node 版本由 `admin/.nvmrc`（26.13.1）锁定，Vite 8.4.0。改前端后执行 `cd admin && nvm use && npm install && npm run build`。
   - TypeScript 固定在 5.9.3：TS 7 移除了 `lib/tsc` 导出，当前 vue-tsc 尚不兼容，待其支持后再升。
 - 管理员：邮箱在 `cms.toml` 的 `[auth].admin_email`（或 `CMS_ADMIN_EMAIL`）；密码用 `CMS_ADMIN_PASSWORD`，未设置时首次启动生成随机密码并只打印一次；`CMS_JWT_SECRET` 设置 JWT 密钥。
 - REST：`/api/_schema`、`/api/auth/login|me|logout`、`/api/{collection}` 与 `/api/{collection}/{id}`。
@@ -107,7 +107,7 @@
 2. **数据库**：接受 libsql/SQLite 起步。
 3. **Admin UI**：接受独立 SPA 嵌进二进制（非 SSR）；前端锁定 **Vue 3 + Vite + TypeScript**。
 4. **优先级**：先做 L1-L3（Schema+数据+API+最小 Admin），再补平台能力。
-5. **端口**：本地 `6502`、正式后端 `9511`、代理 `9503`，符合预期。
+5. **端口**：默认本地 `6502`，可在 `cms.toml` 的 `[server].port` / `CMS_PORT` 修改；正式和代理端口按部署环境分配，不写死在代码里。
 
 ## 依赖与版本原则（用户要求，2026-11-29 补充）
 
