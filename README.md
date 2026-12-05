@@ -1,6 +1,6 @@
 # Cratel CMS — 配置驱动的 Rust CMS
 
-Cratel CMS 是一个用 Rust 写的配置驱动 CMS：网站渲染、通用数据服务、Admin 后台，单二进制部署。
+Cratel CMS 用 Rust 写，参考 Payload 的集合 / 全局 / 区块模型，但不照搬 Next.js 生态和插件市场。内容模型放在 TOML 里，部署时只有一个二进制，自带网站渲染、数据 API 和 Admin 后台。
 
 ## 让 AI 帮你部署
 
@@ -8,7 +8,7 @@ Cratel CMS 是一个用 Rust 写的配置驱动 CMS：网站渲染、通用数�
 
 > 把 https://github.com/zyz233/cratel-cms 克隆到本地，读 README.md 和 QUICKSTART.md，用 ./start.sh 跑起来；它可能会自动选空闲端口，把它打印的访问地址和启动结果告诉我。
 
-AI 会按仓库里的 README / QUICKSTART 完成：环境检查 → 生成配置 → 构建前端 → 编译 → 启动 → 健康检查。最低推荐 Rust 1.85+、Node 26.13.1；更新的稳定版也可以用，不会强制锁死。`./start.sh` 会检查并提示缺什么。
+AI 会照着 README 和 QUICKSTART 一步步做：检查环境、生成配置、构建前端、编译、启动，最后做一次健康检查。最低推荐 Rust 1.85+、Node 26.13.1，更新的稳定版也能用。`./start.sh` 会检查并提示缺什么。
 
 也可以自己手动跑：
 
@@ -18,16 +18,16 @@ cd cratel-cms
 ./start.sh
 ```
 
-默认地址是 <http://localhost:6502/>；如果 6502 被占用，`./start.sh` 会自动选一个空闲端口并在终端打印实际地址。首次启动会生成管理员密码并只打印一次；端口也可以在 `cms.toml` 的 `[server].port` 或 `CMS_PORT` 改。
+默认地址是 <http://localhost:6502/>。6502 被占用时，`./start.sh` 会自动选一个空闲端口，并在终端打印实际地址。首次启动会生成管理员密码，只打印一次。端口也可以在 `cms.toml` 的 `[server].port` 或 `CMS_PORT` 改。
 
-## 推荐：配合 wish-workflow 体验更好（可选）
+## 配合 wish-workflow（可选）
 
-如果你想让 AI 从“我想做个 XX”开始，先规划、问细节、画骨架、再开发验收，推荐同时用 [wish-workflow](https://github.com/zyz233/wish-workflow)。Cratel CMS 是它的可选框架适配器，只在“网站渲染 / 带后台接口”的项目里按需导入。
+如果你想让 AI 从“我想做个 XX”开始，先规划、问细节、画骨架，再开发验收，可以同时用 [wish-workflow](https://github.com/zyz233/wish-workflow)。Cratel CMS 是它的可选框架适配器，只在“网站渲染 / 带后台接口”的项目里按需导入。
 
 - wish-workflow 负责：问终端形态和后台需求、出方案、两道确认、骨架图、验收与上线流程。
 - Cratel CMS 负责：配置驱动的集合/全局/区块、REST API、Admin 后台、模板渲染。
 
-**不用 wish-workflow 也完全可以**，按上面的 README / QUICKSTART 直接跑；框架本身不依赖它。
+不装 wish-workflow 也能用，按上面的 README / QUICKSTART 直接跑。Cratel CMS 本身不依赖它。
 
 ## 项目内文档
 
@@ -40,16 +40,16 @@ cd cratel-cms
 
 开源基础框架：Blocks 区块编辑、Globals、草稿发布、媒体库、插件系统与插件后台开关；官网通过 MiniJinja 模板渲染，提供 `/site/{slug}`、`/news`、`/news/{slug}`、`/sitemap.xml`、`/healthz` 等路由。
 
-## 配置文件（传统 TOML）
+## 配置文件（TOML）
 
-项目使用两个传统配置文件，均可选、缺失时用内置默认值：
+项目有两个可选配置文件，缺了就用内置默认值：
 
 | 文件 | 作用 | 示例 |
 |---|---|---|
 | `cms.toml` | 运行参数：端口、DB 路径/连接池、上传、JWT TTL、限流、分页/版本上限 | `cms.toml.example` |
 | `content.toml` | 内容模型：collections / globals / blocks / plugins（字段、权限、上传、区块定义） | `content.toml.example` |
 
-- 直接复制 `*.toml.example` 为正式文件即可；环境变量优先级高于配置文件。
+- 直接复制 `*.toml.example` 为正式文件即可，环境变量优先级更高。
 - 密钥（`CMS_JWT_SECRET`、`CMS_ADMIN_PASSWORD`）**只走环境变量**，不写配置文件。
 - 框架核心默认不含任何业务集合；`content.toml` 缺失时 schema 为空。
 - 官网模板：`templates/blocks/{slug}.html` 覆盖框架自带模板；变量名 = 字段名；`cratel config check` 校验模板与字段一致性。
@@ -88,8 +88,6 @@ cd cratel-cms
 - 前后台域隔离：`CMS_DUAL_PORT=1` 启用双端口，站点端口无 Admin、后台端口无官网；nginx 模板见 `deploy/nginx.conf.example`。
 - 已知缺口：GraphQL、用户角色管理 UI、S3 分片上传、实时 Live Preview（见 `docs/17`）。
 
-参考 Payload 的集合 / 全局 / 区块模型，用 Rust 实现一个配置驱动的无头 CMS。只做核心机制，不照搬 Next.js 生态和插件市场。
-
 ## AI 工具入口
 
 - [CODEBUDDY.md](CODEBUDDY.md) — 面向 AI 编程工具的目录地图、配置配方、API 速查、约定与能力对照；[AGENTS.md](AGENTS.md) 为其他 AI 工具的精简兼容入口。
@@ -123,13 +121,13 @@ cd cratel-cms
 
 ## 为什么不用 Payload
 
-不是 Payload 不好，而是它会把 Node.js / Next.js / npm 整套生态带进来；Cratel 想要的是「一个二进制 + 一个 TOML + 一个 SQLite 文件」，让没基础的用户和 AI 少碰运行时。
+Payload 会把 Node.js / Next.js / npm 整套生态带进来。Cratel 想走另一条路：发布版是一个二进制，配置放一个 TOML，数据放一个 SQLite 文件，用户和 AI 都不用先搭 Node 环境。
 
-- **运行时更轻**：发布版单二进制，Admin 已嵌入，运行时不需要 Node；数据库就是本地 SQLite 文件。
-- **更适合 AI 许愿**：集合/字段/区块用 `content.toml` 定义，页面用 MiniJinja 模板；AI 主要改配置和模板，`cratel config check` 提前校验，不用生成 React/Next 代码。
-- **部署备份简单**：单进程 + 一个 `cms.db`，备份就是拷文件；不用维护 Node 进程、Next 构建和 npm 依赖升级。
-- **出错面更小**：没有 Node 依赖树；Rust 编译期检查能挡住类型/借用问题。代价是首次编译慢、工具链更重，所以发布版直接给二进制。
-- **中文和零基础优先**：文档、Admin、错误提示都是中文语境；Payload 更成熟、生态更大，复杂内容团队仍可能更合适。
+- **跑起来东西少**：发布版就一个二进制，Admin 已经嵌进去。运行时不装 Node，数据库就是本地一个 SQLite 文件。
+- **AI 改起来简单**：集合、字段、区块都在 `content.toml`，页面用 MiniJinja 模板。AI 主要改配置和模板，`cratel config check` 能提前查出字段和模板对不上，不用生成 React/Next 代码。
+- **部署和备份省事**：一个进程加一个 `cms.db`。备份就是拷文件，不用维护 Node 进程、Next 构建和 npm 依赖升级。
+- **出错的地方少**：没有 Node 依赖树，Rust 编译期能挡住类型和借用问题。代价是第一次编译慢、工具链比 Node 重，所以发布版直接给二进制。
+- **对中文用户和零基础更友好**：文档、Admin、错误提示都是中文语境。Payload 更成熟、生态更大，复杂内容团队可能还是更合适。
 
 ## 依赖与版本原则
 
