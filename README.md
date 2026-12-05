@@ -1,25 +1,45 @@
-# Cratel CMS — 项目规划索引
+# Cratel CMS — 配置驱动的 Rust CMS
 
-## 新对话怎么问
+Cratel CMS 是一个用 Rust 写的配置驱动 CMS：网站渲染、通用数据服务、Admin 后台，单二进制部署。
 
-> **许愿流程已独立成公开仓库 [`wish-workflow`](https://github.com/zyz233/wish-workflow)。** 请用那边的新对话引导语（读 wish-workflow 的 README + PROMPTS），本仓库只作为需要时导入的框架适配器，不再是许愿入口。
+## 让 AI 帮你部署（不依赖 wish-workflow）
 
-本仓库是 **Cratel CMS** 框架本体：网站渲染、通用数据服务、Admin 后台。被许愿流程按 `wish-workflow/references/references-cratel-cms.md` 的条件导入（网站渲染 / 带后台接口的项目才需要；单机项目全程不碰）。
+把仓库地址交给任意能读写本地文件的 AI Agent，直接说：
 
-- 快速跑起来：`./start.sh`（Node 版本 / 配置生成 / 前端构建 / 编译 / 端口占用自动处理）。
-- 框架用法：`README.md` 后续章节、`使用手册.md`、`docs/`。
-- 开源仓库：`git clone https://github.com/zyz233/cratel-cms.git`。
+> 把 https://github.com/zyz233/cratel-cms 克隆到本地，读 README.md 和 QUICKSTART.md，用 ./start.sh 跑起来，打开 http://localhost:6502/，把结果告诉我。
 
----
+AI 会按仓库里的 README / QUICKSTART 完成：环境检查 → 生成配置 → 构建前端 → 编译 → 启动 → 健康检查。需要 Rust 1.85+ 和 Node 26.13.1，`./start.sh` 会检查并提示缺什么。
 
-> **AI / 开发者入口**：
-> 0. **想立刻跑起来：`./start.sh`**（clone 后一条命令：环境检查 → 配置 → 前端构建 → 编译 → 启动 → 健康检查）
-> 1. [`QUICKSTART.md`](QUICKSTART.md) — 从零到自定义站点（10 分钟）
-> 2. [`使用手册.md`](使用手册.md) — 已实现功能清单与约定（避免重复开发）
-> 3. 许愿 SOP 已迁移到 [wish-workflow](https://github.com/zyz233/wish-workflow)；本仓库只保留框架用法与部署文档，不再内置完整许愿手册。
-> 4. [`docs/19-发布与外网部署流程.md`](docs/19-发布与外网部署流程.md) — Pingora + cloudflared 发布流程（前端嵌入、环境依赖、三层验证）
+也可以自己手动跑：
 
-> **当前状态：开源基础框架（A′ 模板渲染方案）。** 核心 CMS 提供 Blocks 区块编辑、Globals、草稿发布、媒体库、插件系统与插件后台开关；官网通过 MiniJinja 模板渲染（用户模板覆盖 + 框架自带模板兜底），提供 `/site/{slug}`、`/news`、`/news/{slug}`、`/sitemap.xml`、`/healthz` 等路由。
+```bash
+git clone https://github.com/zyz233/cratel-cms.git
+cd cratel-cms
+./start.sh
+```
+
+默认地址 <http://localhost:6502/>，首次启动会生成管理员密码并只打印一次；端口可在 `cms.toml` 的 `[server].port` 或 `CMS_PORT` 改。
+
+## 推荐：配合 wish-workflow 体验更好（可选）
+
+如果你想让 AI 从“我想做个 XX”开始，先规划、问细节、画骨架、再开发验收，推荐同时用 [wish-workflow](https://github.com/zyz233/wish-workflow)。Cratel CMS 是它的可选框架适配器，只在“网站渲染 / 带后台接口”的项目里按需导入。
+
+- wish-workflow 负责：问终端形态和后台需求、出方案、两道确认、骨架图、验收与上线流程。
+- Cratel CMS 负责：配置驱动的集合/全局/区块、REST API、Admin 后台、模板渲染。
+
+**不用 wish-workflow 也完全可以**，按上面的 README / QUICKSTART 直接跑；框架本身不依赖它。
+
+## 项目内文档
+
+- [`QUICKSTART.md`](QUICKSTART.md) — 从零到自定义站点（10 分钟）
+- [`使用手册.md`](使用手册.md) — 已实现功能、字段类型、配置约定
+- `README.md` 后续章节 — 配置文件、功能清单、API、部署
+- [`docs/19-发布与外网部署流程.md`](docs/19-发布与外网部署流程.md) — Pingora + cloudflared 发布流程
+- [`docs/22-开源发布清单.md`](docs/22-开源发布清单.md) — 开源发布检查表
+
+## 当前状态
+
+开源基础框架（A′ 模板渲染方案）：Blocks 区块编辑、Globals、草稿发布、媒体库、插件系统与插件后台开关；官网通过 MiniJinja 模板渲染，提供 `/site/{slug}`、`/news`、`/news/{slug}`、`/sitemap.xml`、`/healthz` 等路由。
 
 ## 配置文件（传统 TOML）
 
