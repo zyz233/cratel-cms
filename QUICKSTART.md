@@ -93,7 +93,7 @@ cratel serve
 
 启动时打印**有效配置摘要**，确认框架用了什么值：
 ```
-cratel 0.2.0 running at http://localhost:6502
+cratel 0.2.1 running at http://localhost:6502
   配置: cms.toml=已加载 content=content.toml
   数据库: ./cms.db  读连接: 2  PRAGMA调优: 开
   内容模型: 4 集合 / 3 全局 / 4 区块  上传目录: ./uploads
