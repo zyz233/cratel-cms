@@ -1,6 +1,6 @@
 [package]
 name = "cratel"
-version = "0.2.1"
+version = "0.2.2"
 edition = "2024"
 description = "Cratel CMS — a configuration-driven CMS in Rust with a Payload-like core"
 license = "MIT"
