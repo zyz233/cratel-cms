@@ -299,6 +299,7 @@ async fn main() {
         )
         .route("/api/auth/login", post(api::login))
         .route("/api/auth/me", get(api::me))
+        .route("/api/auth/change-password", post(api::change_password))
         .route("/api/auth/logout", post(api::logout))
         .route("/api/{collection}", get(api::list).post(api::create))
         .route("/api/{collection}/upload", post(api::upload))

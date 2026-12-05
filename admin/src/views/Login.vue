@@ -7,7 +7,7 @@ import { markAuthenticated } from '../router'
 
 const router = useRouter()
 const route = useRoute()
-const email = ref('admin')
+const email = ref('')
 const password = ref('')
 const error = ref('')
 const submitting = ref(false)
@@ -38,8 +38,8 @@ async function submit() {
     <div v-if="error" class="alert alert-error">{{ error }}</div>
 
     <div class="field-row">
-      <label>邮箱</label>
-      <input v-model="email" type="text" autocomplete="username" required />
+      <label>邮箱/账户</label>
+      <input v-model="email" type="text" autocomplete="username" placeholder="邮箱/账户" required />
     </div>
     <div class="field-row" style="margin-top: 16px">
       <label>密码</label>

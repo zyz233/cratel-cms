@@ -7,6 +7,7 @@ import DocumentEdit from './views/DocumentEdit.vue'
 import GlobalEdit from './views/GlobalEdit.vue'
 import MediaLibrary from './views/MediaLibrary.vue'
 import SystemSettings from './views/SystemSettings.vue'
+import AccountSettings from './views/AccountSettings.vue'
 
 export const router = createRouter({
   history: createWebHashHistory(),
@@ -37,6 +38,11 @@ export const router = createRouter({
     {
       path: '/system',
       component: SystemSettings,
+      meta: { requiresAuth: true },
+    },
+    {
+      path: '/account',
+      component: AccountSettings,
       meta: { requiresAuth: true },
     },
   ],

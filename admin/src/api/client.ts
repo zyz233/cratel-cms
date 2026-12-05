@@ -107,6 +107,15 @@ export const api = {
       body: JSON.stringify({ email, password }),
     }),
   me: () => request<Doc>('/api/auth/me'),
+  changePassword: (input: {
+    current_password?: string
+    new_password: string
+    user_id?: string
+  }) =>
+    request<{ ok: boolean }>('/api/auth/change-password', {
+      method: 'POST',
+      body: JSON.stringify(input),
+    }),
   logout: () => request<void>('/api/auth/logout', { method: 'POST' }),
   list: (slug: string, params: URLSearchParams) =>
     request<ListResult>(`/api/${slug}?${params.toString()}`),

@@ -66,8 +66,9 @@ cd cratel-cms
 - 启动：`cargo run`（默认后端 `:6502`，可用 `cms.toml` 的 `[server].port` 或 `CMS_PORT` 改），或 `cargo run --release` 得到单二进制部署（Admin 已嵌入）。
 - Admin UI：默认 <http://localhost:6502/>；前端源码在 `admin/`，Node 版本默认用 `admin/.nvmrc` 的 26.13.1（更高稳定版也可），Vite 8.4.0。改前端后执行 `cd admin && nvm use && npm install && npm run build`。
   - TypeScript 固定在 5.9.3：TS 7 移除了 `lib/tsc` 导出，当前 vue-tsc 尚不兼容，待其支持后再升。
+- 账号安全：登录用户可在「账号设置」里改自己的密码；admin 可在用户编辑页重置任意用户的密码。改密后其他设备上的会话失效。
 - 管理员：邮箱在 `cms.toml` 的 `[auth].admin_email`（或 `CMS_ADMIN_EMAIL`）；密码用 `CMS_ADMIN_PASSWORD`。`./start.sh` 会把生成的初始密码写入 `.env.dev`；直接 `cargo run` 且未设置时，启动会生成一次性随机密码并打印。`CMS_JWT_SECRET` 设置 JWT 密钥。
-- REST：`/api/_schema`、`/api/auth/login|me|logout`、`/api/{collection}` 与 `/api/{collection}/{id}`。
+- REST：`/api/_schema`、`/api/auth/login|me|logout|change-password`、`/api/{collection}` 与 `/api/{collection}/{id}`。
 - 发布部署必须设置 `CMS_JWT_SECRET`（≥16 字符）与 `CMS_ADMIN_PASSWORD`；发布构建缺少密钥时拒绝启动，缺少管理员密码时生成一次性随机密码。开发完成或上线前，把初始密码换成强密码，不要继续用 `.env.dev` 里那个。
 - `PATCH` 为部分更新（合并语义）：未提交字段与 `private` 字段会保留；配置为 `unique()` 的字段由 API 层强制校验。
 - Hooks：集合级 `beforeValidate / beforeChange / afterChange / beforeDelete / afterDelete / beforeRead / afterRead`，before 失败中止、after 失败仅记日志。

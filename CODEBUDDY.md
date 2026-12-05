@@ -113,6 +113,7 @@ let books = Collection::new("books")
 | GET | `/api/_schema` | collections / globals / blocks / plugins，前端据此生成 UI |
 | POST | `/api/auth/login` | body `{email, password}` → `{token, user}` |
 | GET | `/api/auth/me` | Bearer token |
+| POST | `/api/auth/change-password` | `{current_password?, new_password, user_id?}`；自己改需当前密码，admin 可重置他人 |
 | GET | `/api/{collection}` | `?limit&page&sort=-field&depth=1&q=关键词&{field}=value` |
 | POST | `/api/{collection}` | JSON 对象 |
 | GET | `/api/{collection}/{id}` | `?version=...&depth=1` |

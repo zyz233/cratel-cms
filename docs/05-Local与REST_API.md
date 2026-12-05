@@ -37,6 +37,7 @@ cms.local().delete("posts", &doc_id)?;
 | PATCH | `/api/globals/:slug` | 单例更新 | P0 |
 | POST | `/api/auth/login` | 登录 | P1 |
 | GET | `/api/auth/me` | 当前用户 | P1 |
+| POST | `/api/auth/change-password` | 改自己的密码；admin 可带 `user_id` 重置任意用户 | P1 |
 | POST | `/api/auth/logout` | 登出 | P1 |
 | GET | `/api/:collection/:id/versions` | 版本列表 | P2 |
 

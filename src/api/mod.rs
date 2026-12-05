@@ -14,7 +14,7 @@ use serde_json::{Value, json};
 
 use crate::{
     access::{AccessRule, Principal},
-    auth::{AuthConfig, verify_password, verify_token},
+    auth::{AuthConfig, hash_password, verify_password, verify_token},
     config::{Collection, Config, Field, FieldType, Global},
     hooks::{HookContext, run_after, run_before},
     repository::{Document, Repository, Version},
@@ -80,6 +80,17 @@ pub struct UpdateQuery {
 pub struct LoginRequest {
     pub email: String,
     pub password: String,
+}
+
+#[derive(Debug, Deserialize)]
+pub struct ChangePasswordRequest {
+    /// 改自己的密码时需要校验当前密码；管理员重置他人密码时不需要。
+    #[serde(default)]
+    pub current_password: Option<String>,
+    pub new_password: String,
+    /// 不传或传自己表示改自己的密码；传他人必须是 admin。
+    #[serde(default)]
+    pub user_id: Option<String>,
 }
 
 /// GET /api/:collection — 列表，支持 limit/page，按文档级 read 规则过滤。
@@ -528,6 +539,88 @@ pub async fn me(
     Ok(Json(document_to_json(&user, &state.config, &principal)))
 }
 
+/// POST /api/auth/change-password — 登录用户改自己的密码，admin 可改任意用户。
+pub async fn change_password(
+    Extension(state): Extension<AppState>,
+    headers: HeaderMap,
+    Json(input): Json<ChangePasswordRequest>,
+) -> ApiResult<Json<Value>> {
+    let principal = principal_from_headers(&state, &headers).await;
+    let me = principal
+        .user_id
+        .clone()
+        .ok_or_else(|| unauthorized("需要登录"))?;
+    let target = input.user_id.clone().unwrap_or_else(|| me.clone());
+    let is_self = target == me;
+    if !is_self && !principal.has_role("admin") {
+        return Err(forbidden("只有管理员可以修改其他用户的密码"));
+    }
+    if input.new_password.len() < 8 {
+        return Err(bad_request("新密码至少 8 个字符"));
+    }
+    if input.new_password.len() > 128 {
+        return Err(bad_request("新密码不能超过 128 个字符"));
+    }
+
+    let users_slug = state
+        .config
+        .collections
+        .iter()
+        .find(|collection| collection.auth)
+        .map(|collection| collection.slug.clone())
+        .ok_or_else(|| internal_error("未配置 auth 集合".to_string()))?;
+    let user = state
+        .repo
+        .find_by_id(&target)
+        .await
+        .map_err(internal_error)?
+        .filter(|user| user.collection == users_slug)
+        .ok_or_else(|| not_found("用户不存在"))?;
+
+    if is_self {
+        let current = input
+            .current_password
+            .as_deref()
+            .ok_or_else(|| bad_request("请输入当前密码"))?;
+        let hash = user
+            .data
+            .get("password_hash")
+            .and_then(Value::as_str)
+            .ok_or_else(|| internal_error("用户缺少 password_hash".to_string()))?;
+        if !verify_password(current, hash) {
+            return Err(bad_request("当前密码错误"));
+        }
+    }
+
+    let new_hash = hash_password(&input.new_password).map_err(internal_error)?;
+    let mut updated = user.data.clone();
+    updated["password_hash"] = json!(new_hash);
+
+    // 改密后让旧会话失效；改自己时保留当前会话，避免刚改完就被踢下线。
+    let mut sessions = updated
+        .get("sessions")
+        .and_then(Value::as_object)
+        .cloned()
+        .unwrap_or_default();
+    sessions.clear();
+    if is_self
+        && let Some(token) = extract_token(&headers)
+        && let Ok(claims) = verify_token(token, &state.auth)
+    {
+        sessions.insert(
+            claims.sid,
+            json!(chrono_now_secs() + state.auth.token_ttl as i64),
+        );
+    }
+    updated["sessions"] = Value::Object(sessions);
+    state
+        .repo
+        .update_with_actor(&target, updated, Some(&me))
+        .await
+        .map_err(internal_error)?;
+
+    Ok(Json(json!({"ok": true})))
+}
 /// POST /api/auth/logout — 删除当前 session 并清除 cookie。
 pub async fn logout(
     Extension(state): Extension<AppState>,

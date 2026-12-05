@@ -13,6 +13,7 @@ const ready = ref(false)
 const title = computed(() => {
   if (route.path === '/') return '概览'
   if (route.path === '/system') return '系统配置'
+  if (route.path === '/account') return '账号设置'
   return 'Cratel CMS'
 })
 
@@ -76,6 +77,9 @@ async function logout() {
       <div class="nav-label">系统</div>
       <router-link to="/system" class="nav-item" :class="{ active: route.path === '/system' }">
         <span class="label">系统配置</span>
+      </router-link>
+      <router-link to="/account" class="nav-item" :class="{ active: route.path === '/account' }">
+        <span class="label">账号设置</span>
       </router-link>
     </aside>
 
