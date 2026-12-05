@@ -2,15 +2,13 @@
 
 Cratel CMS 用 Rust 写，参考 Payload 的集合 / 全局 / 区块模型，但不照搬 Next.js 生态和插件市场。内容模型放在 TOML 里，部署时只有一个二进制，自带网站渲染、数据 API 和 Admin 后台。
 
-## 让 AI 帮你部署
+## 让 AI 帮你启动
 
 把仓库地址交给任意能读写本地文件的 AI Agent，直接说：
 
-> 把 https://github.com/zyz233/cratel-cms 克隆到本地，读 README.md 和 QUICKSTART.md，用 ./start.sh 启动。启动成功后，把实际访问地址、管理员邮箱和初始密码直接发给我，不要让我自己去终端找。然后问我这次想做什么；如果我要从零做项目，先用 wish-workflow 的许愿流程规划，不要直接改代码。开发完成或上线前，提醒我修改管理员密码和 JWT 密钥。
+> 把 https://github.com/zyz233/cratel-cms 克隆到本地，读 README.md、AGENTS.md、QUICKSTART.md 和 docs/18-许愿模式.md，按许愿模式开始。启动成功后把实际访问地址、管理员邮箱和初始密码直接发给我，不要让我自己看终端。
 
-AI 会照着 README 和 QUICKSTART 一步步做：检查环境、生成配置、构建前端、编译、启动，最后做一次健康检查。启动后它会把实际地址、管理员账号和初始密码发给你，不会让你自己翻终端。然后它应该先问你想做什么，不会直接改代码；如果你要从零做完整项目，它会先走 wish-workflow 的许愿流程。
-
-最低推荐 Rust 1.85+、Node 26.13.1，更新的稳定版也能用。`./start.sh` 会检查并提示缺什么。
+AI 会先按 `docs/18` 问终端形态和后台需求，猜一版功能清单让你勾选，再出方案、等确认；不会直接改代码。最低推荐 Rust 1.85+、Node 26.13.1，更新的稳定版也能用。`./start.sh` 会检查并提示缺什么。
 
 也可以自己手动跑：
 
@@ -26,14 +24,11 @@ cd cratel-cms
 
 端口也可以在 `cms.toml` 的 `[server].port` 或 `CMS_PORT` 改。
 
-## 配合 wish-workflow（可选）
+## 许愿模式（wish-workflow 可选）
 
-如果你想让 AI 从“我想做个 XX”开始，先规划、问细节、画骨架，再开发验收，可以同时用 [wish-workflow](https://github.com/zyz233/wish-workflow)。Cratel CMS 是它的可选框架适配器，只在“网站渲染 / 带后台接口”的项目里按需导入。
+不装 wish-workflow 也能用。`docs/18-许愿模式.md` 是内置的简版流程：问终端形态和后台需求 → 猜一版功能清单 → 出方案 → 两道确认 → 开发 → 验收。
 
-- wish-workflow 负责：问终端形态和后台需求、出方案、两道确认、骨架图、验收与上线流程。
-- Cratel CMS 负责：配置驱动的集合/全局/区块、REST API、Admin 后台、模板渲染。
-
-不装 wish-workflow 也能用，按上面的 README / QUICKSTART 直接跑。Cratel CMS 本身不依赖它。
+如果当前工作区已经有 `wish-workflow/SKILL.md`，AI 可以读它的 `SKILL.md` + `PROMPTS.md` 接管更完整的流程；没有就按 `docs/18` 做，不要为了流程去克隆它。Cratel 只是它的可选框架适配器，反过来不依赖它。
 
 ## 项目内文档
 
@@ -42,6 +37,7 @@ cd cratel-cms
 - `README.md` 后续章节 — 配置文件、功能清单、API、部署
 - [`docs/14-发布与外网部署流程.md`](docs/14-发布与外网部署流程.md) — Pingora + cloudflared 发布流程
 - [`docs/17-升级指南.md`](docs/17-升级指南.md) — 旧版本怎么升级、备份和回滚
+- [`docs/18-许愿模式.md`](docs/18-许愿模式.md) — 不装 wish-workflow 也能开始许愿
 
 ## 当前状态
 
@@ -149,6 +145,7 @@ cd cratel-cms
 | 15 | [插件系统](docs/15-插件系统.md) | 可选能力插件化、字段/Global/head/transform 贡献、内置插件与后台开关 |
 | 16 | [Pingora 代理](docs/16-Pingora代理.md) | 单端口/双端口 Pingora 示例、构建、Cloudflare 接入 |
 | 17 | [升级指南](docs/17-升级指南.md) | 旧版本升级、备份、git/二进制两种方式、回滚 |
+| 18 | [许愿模式](docs/18-许愿模式.md) | 不依赖 wish-workflow 的简版流程、按需读文档、何时接 wish-workflow |
 
 ## 设计取舍
 
