@@ -96,6 +96,34 @@ cd cratel-cms
 - 前后台域隔离：`CMS_DUAL_PORT=1` 启用双端口，站点端口无 Admin、后台端口无官网；需要代理时优先 Pingora，见 `docs/16`，nginx 双端口示例在 `deploy/nginx-dual-port.conf.example`。
 - 已知缺口：GraphQL、用户角色管理 UI、S3 分片上传、实时 Live Preview（见 `docs/12`）。
 
+## 用户机制现状与扩展提示词
+
+当前用户机制是**极简版**：一个 `auth=true` 的 users 集合，支持登录、登出、改密、admin 管理用户、`roles` 数组和 session 撤销。没有注册、邮箱验证、忘记密码、邀请、会话管理 UI、审计、禁用/启用、最后管理员保护。
+
+内部用、小团队够用；要当正式账号系统，需要按项目扩展。下面这段可以直接交给 AI：
+
+```text
+请先读 AGENTS.md、README.md、docs/07-认证与访问控制.md、docs/12-安全用例清单.md、docs/17-升级指南.md，按现有 axum + libSQL + Vue 3 + 配置驱动架构扩展用户机制。不要改成 Next.js/React，不要引入重型依赖。
+
+现状：users 是 auth 集合，已有登录/登出/改密、admin-only 用户 CRUD、roles 数组；没有注册、邮箱验证、忘记密码、邀请、会话管理 UI、审计、禁用/启用、最后管理员保护。
+
+目标：做一套通用、安全、可维护的用户机制。先给一版方案和默认取舍（注册模式默认关闭或邀请制；角色默认 roles 数组 + 权限检查；邮件默认 SMTP 可空），确认后直接实现。
+
+必须包含：
+1. 用户模型：email、password_hash、display_name、status(active/disabled)、roles、email_verified_at、last_login_at、created/updated；不要直接暴露 password_hash。
+2. 认证：登录/登出/改密；登录失败限流；统一错误避免账号枚举；会话列表、撤销其他设备；改密或禁用后清 session。
+3. 管理员：用户列表/搜索/筛选、创建、编辑角色、重置密码、禁用/启用、删除确认；禁止删除或降级最后一个 admin；API 与 UI 双重限制。
+4. 自助：个人资料、修改密码（验证当前密码）、忘记密码/邮箱验证（启用邮件时；token 只存 hash、一次性、过期、限流、不记录明文）。
+5. 权限：admin/editor/普通用户；操作级和字段级检查；防越权、防提权；roles 只能 admin 改。
+6. 审计：登录成功/失败、改密、角色变更、禁用/删除，记录操作者、目标、时间、IP；敏感值不落日志。
+7. 迁移与兼容：新字段走迁移；旧用户可登录；备份 cms.db；不破坏现有 API。
+8. 测试：authz 矩阵（匿名/普通/admin）、最后 admin 保护、session 撤销、reset token 过期、限流、越权；cargo test、clippy、npm build。
+
+不要做：OAuth/SMS/支付/多租户/完整 RBAC 引擎，除非我明确要求；不要为了功能引入大依赖。
+
+交付：先列改动文件和验收步骤，再实现；完成后给测试结果、默认管理员/改密方式、迁移和回滚说明。
+```
+
 ## AI 工具入口
 
 - [CODEBUDDY.md](CODEBUDDY.md) — 面向 AI 编程工具的目录地图、配置配方、API 速查、约定与能力对照；[AGENTS.md](AGENTS.md) 为其他 AI 工具的精简兼容入口。
