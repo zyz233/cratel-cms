@@ -9,7 +9,7 @@ Cratel CMS 是配置驱动的 Rust CMS（axum + libSQL + Vue 3 SPA），参考 P
 1. [README.md](README.md) — 用户视角：能做什么、怎么起、配置在哪。
 2. [QUICKSTART.md](QUICKSTART.md) — 10 分钟从零到自定义站点，含配置校验闭环。
 3. [CODEBUDDY.md](CODEBUDDY.md) — AI 契约：改集合/字段/区块/API/Admin 分别动哪些文件。
-4. `docs/18-许愿模式.md` — 用户说「我想做个 XX」时走它（面向零基础用户的简版流程）。
+4. 许愿入口：用户说「我想做个 XX」时，先看装没装 wish-workflow（当前工作区或上层有 `wish-workflow/SKILL.md`）。装了按它的流程走，没装才读 `docs/18-许愿模式.md`。
 
 其余 `docs/01~17` 按任务查，不要全量加载：配置看 03/04/05，Admin 看 06，认证看 07/12，部署看 13/14/16/17，插件看 15。
 
@@ -74,9 +74,13 @@ cd admin && npm run build      # 前端改动后必须重建，否则 Admin 用�
 
 ## 许愿模式与 wish-workflow 的关系
 
-- 用户说「许愿模式 / 我想做个 XX / 帮我从零做」→ 读 `docs/18-许愿模式.md` 走简版流程（问终端形态和后台需求 → 猜功能清单 → 出方案 → 两道确认 → 开发 → 验收）。
-- 工作区里**已经有** `wish-workflow/SKILL.md` 时，才可按需读它接管更完整的 A~F 流程；**没有不要自动 clone**。Cratel 是 wish-workflow 的可选框架适配器，反过来不依赖它。
-- 改错别字、改个颜色、修一个明确的小 bug 不需要整套许愿流程，直接做。
+用户说「许愿模式 / 我想做个 XX / 帮我从零做」时，先分清装没装 wish-workflow：
+
+1. **找**：当前工作区（含上层目录）有没有 `wish-workflow/SKILL.md`；用户说过装了但没找到，就问一句装在哪，别自己猜。
+2. **装了** → **默认按 wish-workflow 的 A~F 流程走**（读它的 `SKILL.md` + `PROMPTS.md`），Cratel 按它的 `references/references-cratel-cms.md` 当框架适配层。**不要先跑 `docs/18` 再中途换**，也不要两套流程各讲一半。
+3. **没装** → 走 `docs/18-许愿模式.md` 的简版流程（问终端形态和后台需求 → 猜功能清单 → 出方案 → 两道确认 → 开发 → 验收），**不要为了许愿自动 clone** wish-workflow；用户明确说要装，再装。
+
+Cratel 不是 wish-workflow 的前置依赖，但装了就该让 wish-workflow 接管；改错别字、改个颜色、修一个明确的小 bug 不需要整套流程，直接做。
 
 ## 改完必须验证（缺一项不算完成）
 

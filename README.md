@@ -6,9 +6,9 @@ Cratel CMS 用 Rust 写，参考 Payload 的集合 / 全局 / 区块模型，但
 
 把仓库地址交给任意能读写本地文件的 AI Agent，直接说：
 
-> 把 https://github.com/zyz233/cratel-cms 克隆到本地，读 README.md、AGENTS.md、QUICKSTART.md 和 docs/18-许愿模式.md，按许愿模式开始。启动成功后把实际访问地址、管理员邮箱和初始密码直接发给我，不要让我自己看终端。
+> 把 https://github.com/zyz233/cratel-cms 克隆到本地，读 README.md、AGENTS.md、QUICKSTART.md。开始许愿前先看工作区里有没有装 wish-workflow（有 `wish-workflow/SKILL.md` 就算装了）：装了按它的流程走，没装就读 docs/18-许愿模式.md 走简版。启动成功后把实际访问地址、管理员邮箱和初始密码直接发给我，不要让我自己看终端。
 
-AI 会先按 `docs/18` 问终端形态和后台需求，猜一版功能清单让你勾选，再出方案、等确认；不会直接改代码。最低推荐 Rust 1.85+、Node 26.13.1，更新的稳定版也能用。`./start.sh` 会检查并提示缺什么。
+AI 会先问终端形态和后台需求（工作区装了 wish-workflow 就按它的流程问，没装按 `docs/18`），猜一版功能清单让你勾选，再出方案、等确认；不会直接改代码。最低推荐 Rust 1.85+、Node 26.13.1，更新的稳定版也能用。`./start.sh` 会检查并提示缺什么。
 
 也可以自己手动跑：
 
@@ -24,11 +24,11 @@ cd cratel-cms
 
 端口也可以在 `cms.toml` 的 `[server].port` 或 `CMS_PORT` 改。
 
-## 许愿模式（wish-workflow 可选）
+## 许愿模式（装了 wish-workflow 就优先用它）
 
-不装 wish-workflow 也能用。`docs/18-许愿模式.md` 是内置的简版流程：问终端形态和后台需求 → 猜一版功能清单 → 出方案 → 两道确认 → 开发 → 验收。
+不装 wish-workflow 也能用。`docs/18-许愿模式.md` 是内置的**兜底**流程：问终端形态和后台需求 → 猜一版功能清单 → 出方案 → 两道确认 → 开发 → 验收。
 
-如果当前工作区已经有 `wish-workflow/SKILL.md`，AI 可以读它的 `SKILL.md` + `PROMPTS.md` 接管更完整的流程；没有就按 `docs/18` 做，不要为了流程去克隆它。Cratel 只是它的可选框架适配器，反过来不依赖它。
+只要当前工作区（含上层目录）能找到 `wish-workflow/SKILL.md`，就算装了，AI 应该读它的 `SKILL.md` + `PROMPTS.md` 按 A~F 流程走，Cratel 按它的 `references/references-cratel-cms.md` 当框架适配层，**不要再先跑 `docs/18`**。没装才用 `docs/18`，也不要为了流程去自动 clone；Cratel 不依赖它，但装了就该用它。
 
 ## 项目内文档
 
@@ -37,7 +37,7 @@ cd cratel-cms
 - `README.md` 后续章节 — 配置文件、功能清单、API、部署
 - [`docs/14-发布与外网部署流程.md`](docs/14-发布与外网部署流程.md) — Pingora + cloudflared 发布流程
 - [`docs/17-升级指南.md`](docs/17-升级指南.md) — 旧版本怎么升级、备份和回滚
-- [`docs/18-许愿模式.md`](docs/18-许愿模式.md) — 不装 wish-workflow 也能开始许愿
+- [`docs/18-许愿模式.md`](docs/18-许愿模式.md) — 没装 wish-workflow 时的兜底许愿流程
 
 ## 当前状态
 
@@ -145,7 +145,7 @@ cd cratel-cms
 | 15 | [插件系统](docs/15-插件系统.md) | 可选能力插件化、字段/Global/head/transform 贡献、内置插件与后台开关 |
 | 16 | [Pingora 代理](docs/16-Pingora代理.md) | 单端口/双端口 Pingora 示例、构建、Cloudflare 接入 |
 | 17 | [升级指南](docs/17-升级指南.md) | 旧版本升级、备份、git/二进制两种方式、回滚 |
-| 18 | [许愿模式](docs/18-许愿模式.md) | 不依赖 wish-workflow 的简版流程、按需读文档、何时接 wish-workflow |
+| 18 | [许愿模式](docs/18-许愿模式.md) | 没装 wish-workflow 时的兜底流程、按需读文档、何时让 wish-workflow 接管 |
 
 ## 设计取舍
 
