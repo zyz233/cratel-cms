@@ -77,7 +77,7 @@ cd admin && npm run build      # 前端改动后必须重建，否则 Admin 用�
 用户说「许愿模式 / 我想做个 XX / 帮我从零做」时，先分清装没装 wish-workflow：
 
 1. **找**：当前工作区（含上层目录）有没有 `wish-workflow/SKILL.md`；用户说过装了但没找到，就问一句装在哪，别自己猜。
-2. **装了** → **默认按 wish-workflow 的 A~F 流程走**（读它的 `SKILL.md` + `PROMPTS.md`），Cratel 按它的 `references/references-cratel-cms.md` 当框架适配层。**不要先跑 `docs/18` 再中途换**，也不要两套流程各讲一半。
+2. **装了** → **默认按 wish-workflow 的 A~F 流程走**（读它的 `SKILL.md` + `PROMPTS.md`），Cratel 按它的 `references/references-cratel-cms.md` 当框架适配层。**`docs/18` 这时一个字都不读**（不看它的访谈顺序，也不看它的确认步骤）；但 `QUICKSTART.md`、`CODEBUDDY.md`、`使用手册.md`、`docs/03~05` 照常读——那是代码和配置参考，示例比适配器全，以仓库文档为准。
 3. **没装** → 走 `docs/18-许愿模式.md` 的简版流程（问终端形态和后台需求 → 猜功能清单 → 出方案 → 两道确认 → 开发 → 验收），**不要为了许愿自动 clone** wish-workflow；用户明确说要装，再装。
 
 Cratel 不是 wish-workflow 的前置依赖，但装了就该让 wish-workflow 接管；改错别字、改个颜色、修一个明确的小 bug 不需要整套流程，直接做。

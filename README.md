@@ -28,7 +28,7 @@ cd cratel-cms
 
 不装 wish-workflow 也能用。`docs/18-许愿模式.md` 是内置的**兜底**流程：问终端形态和后台需求 → 猜一版功能清单 → 出方案 → 两道确认 → 开发 → 验收。
 
-只要当前工作区（含上层目录）能找到 `wish-workflow/SKILL.md`，就算装了，AI 应该读它的 `SKILL.md` + `PROMPTS.md` 按 A~F 流程走，Cratel 按它的 `references/references-cratel-cms.md` 当框架适配层，**不要再先跑 `docs/18`**。没装才用 `docs/18`，也不要为了流程去自动 clone；Cratel 不依赖它，但装了就该用它。
+只要当前工作区（含上层目录）能找到 `wish-workflow/SKILL.md`，就算装了，AI 应该读它的 `SKILL.md` + `PROMPTS.md` 按 A~F 流程走，Cratel 按它的 `references/references-cratel-cms.md` 当框架适配层。这时候 **`docs/18` 不参与流程**，但 `QUICKSTART.md`、`CODEBUDDY.md`、`使用手册.md` 照读——代码和配置的示例以本仓库文档为准，比适配器完整。没装才用 `docs/18`，也不要为了流程去自动 clone；Cratel 不依赖它，但装了就该用它。
 
 ## 项目内文档
 
