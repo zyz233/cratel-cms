@@ -23,7 +23,7 @@ cd admin && npm run build        # 前端构建；最低 Node 26.13.1，更高�
 
 Node 版本：`.nvmrc` 默认 26.13.1，更高稳定版也可；非交互 shell 需显式把 Node bin 加 PATH（例如 `export PATH=$HOME/.nvm/versions/node/v26.13.1/bin:$PATH`）。TypeScript 固定 5.9.3（TS 7 与 vue-tsc 不兼容，不要升级）。
 
-本地入口：后台 <http://127.0.0.1:6502/>；管理员密码由 `CMS_ADMIN_PASSWORD` 指定，未设置时启动会生成随机密码并打印一次；示例首页 <http://127.0.0.1:6502/site/home>。
+本地入口：后台 <http://127.0.0.1:6502/>；管理员密码由 `CMS_ADMIN_PASSWORD` 指定；`./start.sh` 会生成初始密码并写入 `.env.dev`，直接 `cargo run` 未设置时生成一次性随机密码；示例首页 <http://127.0.0.1:6502/site/home>。
 
 ## 3. 目录地图
 

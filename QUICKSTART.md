@@ -16,7 +16,7 @@ clone 之后在项目目录执行：
 | 步骤 | 脚本自动做的事 | 常见坑（脚本已规避） |
 |---|---|---|
 | 1 | 检查 Node / cargo，按 `admin/.nvmrc` 切到 Node 26.13.1（或更高稳定版） | 低版本 Node 装依赖可能导致 rolldown 原生绑定不兼容 |
-| 2 | 从 `*.example` 生成 `cms.toml` / `content.toml` / `.env.dev`（随机 JWT 密钥） | 首次 clone 缺这些文件，release 会因无密钥拒绝启动 |
+| 2 | 从 `*.example` 生成 `cms.toml` / `content.toml` / `.env.dev`（随机 JWT 密钥 + 管理员初始密码） | 首次 clone 缺这些文件，release 会因无密钥拒绝启动 |
 | 3 | `npm install` + `npm run build`，生成 `admin/dist` | dist 被 gitignore，未构建时 Admin 白屏 |
 | 4 | `cargo build` + `config check` | — |
 | 5 | 自动选空闲端口、启动、健康检查、打印下一步命令 | 固定端口可能被占 |

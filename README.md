@@ -6,9 +6,11 @@ Cratel CMS 用 Rust 写，参考 Payload 的集合 / 全局 / 区块模型，但
 
 把仓库地址交给任意能读写本地文件的 AI Agent，直接说：
 
-> 把 https://github.com/zyz233/cratel-cms 克隆到本地，读 README.md 和 QUICKSTART.md，用 ./start.sh 跑起来；它可能会自动选空闲端口，把它打印的访问地址和启动结果告诉我。
+> 把 https://github.com/zyz233/cratel-cms 克隆到本地，读 README.md 和 QUICKSTART.md，用 ./start.sh 启动。启动成功后，把实际访问地址、管理员邮箱和初始密码直接发给我，不要让我自己去终端找。然后问我这次想做什么；如果我要从零做项目，先用 wish-workflow 的许愿流程规划，不要直接改代码。开发完成或上线前，提醒我修改管理员密码和 JWT 密钥。
 
-AI 会照着 README 和 QUICKSTART 一步步做：检查环境、生成配置、构建前端、编译、启动，最后做一次健康检查。最低推荐 Rust 1.85+、Node 26.13.1，更新的稳定版也能用。`./start.sh` 会检查并提示缺什么。
+AI 会照着 README 和 QUICKSTART 一步步做：检查环境、生成配置、构建前端、编译、启动，最后做一次健康检查。启动后它会把实际地址、管理员账号和初始密码发给你，不会让你自己翻终端。然后它应该先问你想做什么，不会直接改代码；如果你要从零做完整项目，它会先走 wish-workflow 的许愿流程。
+
+最低推荐 Rust 1.85+、Node 26.13.1，更新的稳定版也能用。`./start.sh` 会检查并提示缺什么。
 
 也可以自己手动跑：
 
@@ -18,7 +20,11 @@ cd cratel-cms
 ./start.sh
 ```
 
-默认地址是 <http://localhost:6502/>。6502 被占用时，`./start.sh` 会自动选一个空闲端口，并在终端打印实际地址。首次启动会生成管理员密码，只打印一次。端口也可以在 `cms.toml` 的 `[server].port` 或 `CMS_PORT` 改。
+默认地址是 <http://localhost:6502/>。6502 被占用时，`./start.sh` 会自动选一个空闲端口，并在终端打印实际地址。
+
+首次启动会生成管理员初始密码，写入 `.env.dev` 并打印出来，后续重启沿用。开发完成或上线前，一定要把 `CMS_ADMIN_PASSWORD` 改成强密码，并把 `CMS_JWT_SECRET` 换成正式密钥。
+
+端口也可以在 `cms.toml` 的 `[server].port` 或 `CMS_PORT` 改。
 
 ## 配合 wish-workflow（可选）
 
@@ -60,9 +66,9 @@ cd cratel-cms
 - 启动：`cargo run`（默认后端 `:6502`，可用 `cms.toml` 的 `[server].port` 或 `CMS_PORT` 改），或 `cargo run --release` 得到单二进制部署（Admin 已嵌入）。
 - Admin UI：默认 <http://localhost:6502/>；前端源码在 `admin/`，Node 版本默认用 `admin/.nvmrc` 的 26.13.1（更高稳定版也可），Vite 8.4.0。改前端后执行 `cd admin && nvm use && npm install && npm run build`。
   - TypeScript 固定在 5.9.3：TS 7 移除了 `lib/tsc` 导出，当前 vue-tsc 尚不兼容，待其支持后再升。
-- 管理员：邮箱在 `cms.toml` 的 `[auth].admin_email`（或 `CMS_ADMIN_EMAIL`）；密码用 `CMS_ADMIN_PASSWORD`，未设置时首次启动生成随机密码并只打印一次；`CMS_JWT_SECRET` 设置 JWT 密钥。
+- 管理员：邮箱在 `cms.toml` 的 `[auth].admin_email`（或 `CMS_ADMIN_EMAIL`）；密码用 `CMS_ADMIN_PASSWORD`。`./start.sh` 会把生成的初始密码写入 `.env.dev`；直接 `cargo run` 且未设置时，启动会生成一次性随机密码并打印。`CMS_JWT_SECRET` 设置 JWT 密钥。
 - REST：`/api/_schema`、`/api/auth/login|me|logout`、`/api/{collection}` 与 `/api/{collection}/{id}`。
-- 发布部署必须设置 `CMS_JWT_SECRET`（≥16 字符）与 `CMS_ADMIN_PASSWORD`；发布构建缺少密钥时拒绝启动，缺少管理员密码时生成一次性随机密码。
+- 发布部署必须设置 `CMS_JWT_SECRET`（≥16 字符）与 `CMS_ADMIN_PASSWORD`；发布构建缺少密钥时拒绝启动，缺少管理员密码时生成一次性随机密码。开发完成或上线前，把初始密码换成强密码，不要继续用 `.env.dev` 里那个。
 - `PATCH` 为部分更新（合并语义）：未提交字段与 `private` 字段会保留；配置为 `unique()` 的字段由 API 层强制校验。
 - Hooks：集合级 `beforeValidate / beforeChange / afterChange / beforeDelete / afterDelete / beforeRead / afterRead`，before 失败中止、after 失败仅记日志。
 - 字段级权限：`Field::read_access` / `write_access`，未通过则读时移除、写时 403。

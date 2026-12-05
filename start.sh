@@ -50,6 +50,15 @@ if [ ! -f .env.dev ] && [ -f .env.example ]; then
 fi
 set -a; . ./.env.dev; set +a
 
+# 首次运行生成管理员密码，写入 .env.dev；后续重启沿用
+if [ -z "${CMS_ADMIN_PASSWORD:-}" ]; then
+    CMS_ADMIN_PASSWORD=$(python3 -c "import secrets; print(secrets.token_urlsafe(12))" 2>/dev/null || echo "admin-$(date +%s)")
+    export CMS_ADMIN_PASSWORD
+    printf '\nCMS_ADMIN_PASSWORD=%s\n' "$CMS_ADMIN_PASSWORD" >> .env.dev
+    echo "    已生成管理员初始密码并写入 .env.dev"
+fi
+export CMS_ADMIN_EMAIL="${CMS_ADMIN_EMAIL:-admin}"
+
 # ---------- 2. 端口选择 ----------
 PORT="${PORT:-6502}"
 if [ "${AUTO_PORT:-1}" = "1" ]; then
@@ -107,14 +116,16 @@ for i in 1 2 3 4 5 6 7 8 9 10; do
 
 启动成功！
   后台:     http://localhost:${PORT}/
-  测试账号: admin / admin（开发默认，生产请用 CMS_ADMIN_PASSWORD 覆盖）
+  管理员:   ${CMS_ADMIN_EMAIL}
+  初始密码: ${CMS_ADMIN_PASSWORD}（仅本地开发，上线前必须改）
   日志:     $PWD/cratel.log
   停止:     kill \$(cat .cratel.pid)
+  上线前:   修改 CMS_ADMIN_PASSWORD，并把 CMS_JWT_SECRET 换成正式密钥
 
 下一步（创建第一个页面）：
   TOKEN=\$(curl -s -X POST http://127.0.0.1:${PORT}/api/auth/login \\
     -H 'Content-Type: application/json' \\
-    -d '{"email":"admin","password":"admin"}' \\
+    -d "{\"email\":\"${CMS_ADMIN_EMAIL}\",\"password\":\"${CMS_ADMIN_PASSWORD}\"}" \\
     | python3 -c 'import sys,json;print(json.load(sys.stdin)["token"])')
   curl -X POST http://127.0.0.1:${PORT}/api/pages \\
     -H "Authorization: Bearer \$TOKEN" -H 'Content-Type: application/json' \\
